@@ -1374,6 +1374,166 @@ main {
 
 <div class="toast" id="toast"></div>
 
+<!-- ESOL_SUPABASE_SYNC_START -->
+<script>
+(function () {
+  var SB_URL = "https://xfkpmkudgqeheuvzekco.supabase.co";
+  var SB_KEY = "sb_publishable_Liz6UZMEvmSt7s2qiJE5eg_UrhLgZzZ";
+  var origSet = Storage.prototype.setItem;
+  var origRemove = Storage.prototype.removeItem;
+  var origGet = Storage.prototype.getItem;
+  var isApplyingRemote = false;
+
+  function rpcHeaders() {
+    return {
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json"
+    };
+  }
+
+  function callRpc(name, args) {
+    return fetch(SB_URL + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: rpcHeaders(),
+      body: JSON.stringify(args || {}),
+      cache: "no-store"
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error("RPC " + name + " " + r.status + ": " + t); });
+      return r.json();
+    });
+  }
+
+  function getAuth() {
+    try {
+      var raw = sessionStorage.getItem("__esol_auth");
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function setAuth(obj) {
+    try {
+      if (obj) sessionStorage.setItem("__esol_auth", JSON.stringify(obj));
+      else sessionStorage.removeItem("__esol_auth");
+    } catch (e) {}
+  }
+
+  function setStatus(text, isErr) {
+    var el = document.getElementById("esol-sync-badge");
+    if (!el) return;
+    el.textContent = text;
+    el.style.background = isErr ? "#fef2f2" : "#e8f5e9";
+    el.style.color = isErr ? "#b91c1c" : "#1b5e20";
+  }
+
+  function injectBadge() {
+    if (document.getElementById("esol-sync-badge")) return;
+    var el = document.createElement("div");
+    el.id = "esol-sync-badge";
+    el.textContent = "보안 연결됨";
+    el.style.cssText = "position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9999;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#e8f5e9;color:#1b5e20;border:1px solid rgba(46,125,50,0.25);box-shadow:0 2px 6px rgba(0,0,0,0.08);pointer-events:none;opacity:0.9;";
+    document.body.appendChild(el);
+  }
+
+  function applyKvMap(kv) {
+    isApplyingRemote = true;
+    try {
+      var keys = Object.keys(kv || {});
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        origSet.call(window.localStorage, k, kv[k] == null ? "" : String(kv[k]));
+      }
+    } finally {
+      isApplyingRemote = false;
+    }
+  }
+
+  function isSyncedKey(k) {
+    if (typeof k !== "string") return false;
+    if (k === "ks_active_student") return false;
+    return k.indexOf("es2_") === 0 || k.indexOf("es_") === 0 || k.indexOf("ks_") === 0;
+  }
+
+  // Intercept localStorage writes so logged-in user saves straight to secure RPC
+  Storage.prototype.setItem = function (k, v) {
+    origSet.call(this, k, v);
+    if (this !== window.localStorage || isApplyingRemote || !isSyncedKey(k)) return;
+    var auth = getAuth();
+    if (!auth) return;
+    if (auth.role === "admin" && auth.pin) {
+      setStatus("저장 중...", false);
+      callRpc("esol_admin_save", { p_pin: auth.pin, p_key: k, p_val: String(v) })
+        .then(function () { setStatus("보안 저장됨", false); })
+        .catch(function () { setStatus("저장 실패", true); });
+    } else if (auth.role === "student" && auth.name && auth.last4 && auth.id) {
+      if (k.indexOf("es_s_" + auth.id + "_") !== 0) return;
+      callRpc("esol_student_save", { p_name: auth.name, p_last4: auth.last4, p_key: k, p_val: String(v) })
+        .then(function () { setStatus("기록 저장됨", false); })
+        .catch(function () {});
+    }
+  };
+
+  Storage.prototype.removeItem = function (k) {
+    origRemove.call(this, k);
+    if (this !== window.localStorage || isApplyingRemote || !isSyncedKey(k)) return;
+    var auth = getAuth();
+    if (auth && auth.role === "admin" && auth.pin) {
+      callRpc("esol_admin_delete", { p_pin: auth.pin, p_key: k }).catch(function () {});
+    }
+  };
+
+  // Global RPC login hooks consumed by app login buttons
+  window.__esolCloud = {
+    getAuth: getAuth,
+    logout: function () { setAuth(null); },
+    loadNews: function () {
+      return callRpc("esol_news_list", {}).then(function (arr) {
+        isApplyingRemote = true;
+        try {
+          origSet.call(window.localStorage, "es2_news", JSON.stringify(Array.isArray(arr) ? arr : []));
+        } finally { isApplyingRemote = false; }
+      }).catch(function () {});
+    },
+    adminLogin: function (pin) {
+      return callRpc("esol_admin_load", { p_pin: pin }).then(function (kv) {
+        if (!kv || typeof kv !== "object") throw new Error("unauthorized");
+        setAuth({ role: "admin", pin: pin });
+        applyKvMap(kv);
+        setStatus("관리자 동기화됨", false);
+        return kv;
+      });
+    },
+    studentLogin: function (name, last4) {
+      return callRpc("esol_student_login", { p_name: name, p_last4: last4 }).then(function (res) {
+        if (!res || !res.student) return null;
+        setAuth({ role: "student", id: res.student.id, name: res.student.name, last4: last4 });
+        var kv = res.kv || {};
+        // Merge own full record + class roster (NO other students' last4!) into local es2_students view
+        var roster = Array.isArray(res.classRoster) ? res.classRoster : [];
+        var merged = [];
+        var foundMe = false;
+        for (var i = 0; i < roster.length; i++) {
+          var item = roster[i];
+          if (item.id === res.student.id) { merged.push(res.student); foundMe = true; }
+          else merged.push({ id: item.id, name: item.name, className: item.className, last4: "" });
+        }
+        if (!foundMe) merged.push(res.student);
+        kv.es2_students = JSON.stringify(merged);
+        applyKvMap(kv);
+        setStatus("학생 동기화됨", false);
+        return res;
+      });
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectBadge);
+  } else {
+    injectBadge();
+  }
+  window.__esolCloud.loadNews();
+})();
+</script>
+<!-- ESOL_SUPABASE_SYNC_END -->
 <script>
 (() => {
   // ---------- Quiz Banks ----------
@@ -1841,36 +2001,67 @@ main {
     showLoginError('');
   });
 
-  document.getElementById('studentLoginBtn').addEventListener('click', () => {
+  /* ESOL_RPC_LOGIN_WIRED */
+  document.getElementById('studentLoginBtn').addEventListener('click', async () => {
     const name = document.getElementById('loginStudentName').value.trim();
     const last4 = document.getElementById('loginStudentLast4').value.trim();
     if (!name || last4.length !== 4) {
       showLoginError('이름과 휴대폰 뒷 4자리를 정확히 입력해 주세요.');
       return;
     }
-    const found = getStudents().find(s => s.name === name && String(s.last4) === last4);
-    if (!found) {
-      showLoginError('일치하는 학생 정보를 찾지 못했어요. 이름·뒷 4자리를 다시 확인해 주세요.');
-      return;
-    }
+    const btn = document.getElementById('studentLoginBtn');
+    const prevTxt = btn.textContent;
+    btn.disabled = true; btn.textContent = '확인 중...';
     showLoginError('');
-    saveSession({ role: 'student', studentId: found.id });
-    renderScreen();
+    try {
+      let found = null;
+      if (window.__esolCloud) {
+        const res = await window.__esolCloud.studentLogin(name, last4);
+        if (res && res.student) found = res.student;
+      } else {
+        found = getStudents().find(s => s.name === name && String(s.last4) === last4);
+      }
+      if (!found) {
+        showLoginError('일치하는 학생 정보를 찾지 못했어요. 이름·뒷 4자리를 다시 확인해 주세요.');
+        return;
+      }
+      saveSession({ role: 'student', studentId: found.id });
+      renderScreen();
+    } catch (e) {
+      showLoginError('서버 연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      btn.disabled = false; btn.textContent = prevTxt;
+    }
   });
 
-  document.getElementById('adminLoginBtn').addEventListener('click', () => {
+  document.getElementById('adminLoginBtn').addEventListener('click', async () => {
     const pin = document.getElementById('loginAdminPin').value.trim();
-    if (pin !== getAdminPin()) {
-      showLoginError('관리자 비밀번호가 일치하지 않아요.');
+    if (!pin) {
+      showLoginError('관리자 비밀번호를 입력해 주세요.');
       return;
     }
+    const btn = document.getElementById('adminLoginBtn');
+    const prevTxt = btn.textContent;
+    btn.disabled = true; btn.textContent = '확인 중...';
     showLoginError('');
-    saveSession({ role: 'admin' });
-    activeClass = getClasses()[0];
-    renderScreen();
+    try {
+      if (window.__esolCloud) {
+        await window.__esolCloud.adminLogin(pin);
+      } else if (pin !== getAdminPin()) {
+        throw new Error('unauthorized');
+      }
+      saveSession({ role: 'admin' });
+      activeClass = getClasses()[0];
+      renderScreen();
+    } catch (e) {
+      showLoginError('관리자 비밀번호가 일치하지 않아요.');
+    } finally {
+      btn.disabled = false; btn.textContent = prevTxt;
+    }
   });
 
   document.getElementById('logoutBtn').addEventListener('click', () => {
+    if (window.__esolCloud) window.__esolCloud.logout();
     saveSession(null);
     document.getElementById('loginStudentLast4').value = '';
     document.getElementById('loginAdminPin').value = '';
@@ -1895,6 +2086,7 @@ main {
   }
 
   function renderAll() {
+    window.__esolRenderAll = renderAll;
     const isAdmin = session.role === 'admin';
     const classes = getClasses();
     if (!classes.includes(activeClass)) activeClass = classes[0];
