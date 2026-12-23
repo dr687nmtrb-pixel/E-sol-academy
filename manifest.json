@@ -1,0 +1,25 @@
+{
+  "name": "이솔학원 · 수진T 국어 학습관리",
+  "short_name": "이솔학원",
+  "description": "출결·하트 보상·진도/클리닉·소식/팁·미니게임 6종(200문제 은행)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4FAF0",
+  "theme_color": "#2E7D32",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
