@@ -881,6 +881,82 @@ main {
   .video-check-btn.done { background:#e6f6ed; border-color:#2e9d63; color:#1f7a4a; }
   .video-viewer-line { font-size:11.5px; color:var(--ink-muted); background:var(--surface-2); padding:6px 9px; border-radius:8px; line-height:1.4; }
 
+  /* ---------- 오늘의 한자 카드 (월~금 5자씩 25자 + 주말 테스트) ---------- */
+  .hanja-entry { width:100%; display:flex; align-items:center; gap:11px; text-align:left; background:linear-gradient(135deg, var(--accent-soft), var(--surface-2)); border:2px solid var(--accent); border-radius:14px; box-shadow:var(--shadow-sm); padding:11px 13px; margin:0 0 12px; cursor:pointer; color:var(--ink); font-family:var(--font-body); }
+  .hanja-entry:active { transform:translateY(2px); box-shadow:none; }
+  .hanja-entry-icon { flex:0 0 auto; width:42px; height:42px; border-radius:12px; background:var(--accent); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-family:'AppleMyungjo', 'Nanum Myeongjo', 'Noto Serif KR', 'Batang', '바탕', serif; font-size:22px; font-weight:700; border:2px solid var(--line); }
+  .hanja-entry-text { display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+  .hanja-entry-text strong { font-family:var(--font-display); font-size:15px; }
+  .hanja-entry-text span { font-size:11.5px; color:var(--ink-muted); line-height:1.35; }
+  .hanja-entry-go { flex:0 0 auto; font-family:var(--font-display); font-size:11px; padding:4px 8px; border-radius:999px; background:var(--surface); border:1.5px solid var(--line); white-space:nowrap; }
+
+  .hanja-shell { padding:14px; }
+  .hanja-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .hanja-top .card-title { font-size:15px; flex:1; min-width:0; }
+  .hanja-day-bar { display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:14px; }
+  .hanja-day-chip { border:2px solid var(--line); background:var(--surface); color:var(--ink); border-radius:11px; padding:7px 2px 6px; display:flex; flex-direction:column; align-items:center; gap:1px; cursor:pointer; font-family:var(--font-body); line-height:1.15; }
+  .hanja-day-chip b { font-family:var(--font-display); font-size:13px; font-weight:700; }
+  .hanja-day-chip span { font-size:9.5px; color:var(--ink-muted); white-space:nowrap; }
+  .hanja-day-chip.active { background:var(--accent); border-color:var(--line); color:var(--accent-ink); box-shadow:var(--shadow-sm); }
+  .hanja-day-chip.active span { color:var(--accent-ink); opacity:0.85; }
+  .hanja-day-chip[data-hday="5"].active { background:var(--warn); border-color:var(--line); color:#fff; }
+  .hanja-day-chip[data-hday="5"].active span { color:#fff; }
+
+  .hanja-theme-row { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .hanja-day-pill { display:inline-block; font-family:var(--font-display); font-size:10.5px; padding:3px 9px; border-radius:999px; background:var(--warn-soft); color:var(--warn); border:1.5px solid var(--warn); margin-bottom:5px; }
+  .hanja-theme-title { font-family:var(--font-display); font-size:18px; margin:0; line-height:1.25; }
+
+  .hanja-pick-row { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-bottom:12px; }
+  .hanja-pick-btn { position:relative; border:2px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:12px; padding:7px 2px 6px; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; min-height:64px; justify-content:center; }
+  .hanja-pick-btn .hp-char { font-family:'AppleMyungjo', 'Nanum Myeongjo', 'Noto Serif KR', 'Batang', '바탕', serif; font-size:24px; line-height:1.05; font-weight:700; }
+  .hanja-pick-btn .hp-mean { font-size:9.5px; color:var(--ink-muted); white-space:nowrap; letter-spacing:-0.3px; }
+  .hanja-pick-btn.active { background:var(--accent); border-color:var(--line); box-shadow:var(--shadow-sm); color:var(--accent-ink); }
+  .hanja-pick-btn.active .hp-mean { color:var(--accent-ink); opacity:0.9; }
+  .hanja-pick-btn .hp-check { position:absolute; top:3px; right:4px; width:15px; height:15px; border-radius:999px; background:var(--good); color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; line-height:1; }
+
+  .hanja-main-card { border:2px solid var(--line); border-radius:14px; background:var(--surface-2); padding:14px 13px 13px; }
+  .hanja-hero { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .hanja-big-wrap { position:relative; flex:1 1 auto; display:flex; align-items:center; justify-content:center; min-height:108px; }
+  .hanja-big { font-family:'AppleMyungjo', 'Nanum Myeongjo', 'Noto Serif KR', 'Batang', '바탕', 'Source Han Serif K', 'Songti SC', serif; font-size:clamp(74px, 24vw, 100px); line-height:1; font-weight:700; color:var(--line); }
+  @media (prefers-color-scheme: dark) { .hanja-big, .hanja-pick-btn .hp-char { color:var(--ink); } }
+  .hanja-spark { position:absolute; top:4px; left:8px; font-size:18px; transform:rotate(-12deg); opacity:0.9; }
+  .hanja-mean { flex:0 0 auto; display:flex; flex-direction:column; gap:7px; align-items:flex-start; }
+  .hanja-badge { display:inline-flex; align-items:center; gap:6px; border-radius:999px; border:2px solid var(--line); padding:4px 11px 4px 5px; font-size:15px; font-weight:800; background:var(--surface); white-space:nowrap; }
+  .hanja-badge b { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:999px; font-family:var(--font-display); font-size:10.5px; color:#fff; }
+  .hanja-badge.eum b { background:var(--accent); }
+  .hanja-badge.hun b { background:var(--info); }
+  .hanja-badge.hun span { font-size:17px; }
+  .hanja-principle-chip { font-family:var(--font-display); font-size:10.5px; padding:3px 8px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink-muted); }
+
+  .hanja-summary { text-align:center; background:var(--accent-soft); border:2px solid var(--accent); border-radius:12px; padding:9px 10px; font-size:14px; font-weight:700; line-height:1.45; margin-bottom:10px; }
+  .hanja-summary mark { background:transparent; color:var(--warn); font-weight:800; }
+
+  .hanja-meta-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .hanja-meta-chip { font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--line); color:var(--ink); }
+
+  .hanja-origin-box { background:var(--warn-soft); border:2px dashed var(--warn); border-radius:12px; padding:11px 12px; margin-bottom:10px; }
+  .hanja-box-title { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+  .hanja-box-tag { font-family:var(--font-display); font-size:12px; font-weight:700; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:8px; padding:2px 8px; }
+  .hanja-origin-box p { margin:0; font-size:13px; line-height:1.6; color:var(--ink); }
+  .hanja-words-box { background:var(--surface); border:2px solid var(--line); border-radius:12px; padding:11px 12px; margin-bottom:12px; }
+  .hanja-word-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+  .hanja-word-list li { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; font-size:13px; line-height:1.45; }
+  .hanja-word-list li b { color:var(--line); font-weight:800; white-space:nowrap; }
+  @media (prefers-color-scheme: dark) { .hanja-word-list li b { color:var(--accent); } }
+  .hanja-word-list li span { color:var(--ink-muted); }
+
+  .hanja-learn-btn { width:100%; min-height:46px; border-radius:12px; border:2px solid var(--good); background:var(--good-soft); color:var(--good); font-family:var(--font-display); font-size:14px; font-weight:700; cursor:pointer; margin-bottom:10px; }
+  .hanja-learn-btn.done { background:var(--good); color:#fff; }
+  .hanja-learn-btn:active { transform:translateY(1px); }
+  .hanja-nav-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .hanja-card-idx { font-family:var(--font-display); font-size:12px; color:var(--ink-muted); }
+  .hanja-nav-row .mini-btn:disabled { opacity:0.4; }
+
+  .hanja-quiz-desc { font-size:13px; color:var(--ink-muted); line-height:1.5; margin:0 0 12px; }
+  .hanja-quiz-perfect { text-align:center; font-size:13.5px; font-weight:700; color:var(--good); padding:8px; }
+  .hanja-quiz-wrong-title { font-size:12.5px; font-weight:800; color:var(--ink); text-align:left; margin:0 0 6px; }
+  .choice-btn.hanja-choice { font-family:'AppleMyungjo', 'Nanum Myeongjo', 'Noto Serif KR', 'Batang', '바탕', serif; font-size:23px; font-weight:700; text-align:center; }
+
 </style>
   <meta name="theme-color" content="#2E7D32">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1198,6 +1274,14 @@ main {
           <h2 class="card-title">국어 미니게임</h2>
           <span class="badge good">만점 시 하트 +1</span>
         </div>
+        <button class="hanja-entry" type="button" id="hanjaEntryBtn">
+          <span class="hanja-entry-icon">漢</span>
+          <span class="hanja-entry-text">
+            <strong>🈶 오늘의 한자 카드</strong>
+            <span>월~금 하루 5자씩 · 1주 25자 · 주말 총정리 테스트</span>
+          </span>
+          <span class="hanja-entry-go" id="hanjaEntryProgress">0/25</span>
+        </button>
         <div class="diff-bar grade-bar" id="gameGradeBar" aria-label="학년 선택">
           <button class="diff-chip grade-chip active" type="button" data-grade="all">전체</button>
           <button class="diff-chip grade-chip" type="button" data-grade="m3">중3</button>
@@ -1298,6 +1382,113 @@ main {
           <div style="display:flex; flex-direction:column; gap:8px;">
             <button class="btn-primary" id="summaryRetryBtn" type="button">한 판 더 도전</button>
             <button class="btn-secondary" id="summaryBackBtn" type="button">게임 목록으로</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오늘의 한자 카드 (월~금 5자씩 25자 + 주말 테스트) -->
+      <div id="hanjaStudy" class="hidden">
+        <div class="pixel-card hanja-shell">
+          <div class="hanja-top">
+            <button class="mini-btn" id="hanjaBackBtn" type="button">← 미니게임</button>
+            <h2 class="card-title">🈶 오늘의 한자 카드</h2>
+            <span class="badge good" id="hanjaTotalBadge">0 / 25</span>
+          </div>
+          <div class="hanja-day-bar" id="hanjaDayBar" aria-label="요일 선택">
+            <button class="hanja-day-chip active" type="button" data-hday="0"><b>월</b><span>Day 1</span></button>
+            <button class="hanja-day-chip" type="button" data-hday="1"><b>화</b><span>Day 2</span></button>
+            <button class="hanja-day-chip" type="button" data-hday="2"><b>수</b><span>Day 3</span></button>
+            <button class="hanja-day-chip" type="button" data-hday="3"><b>목</b><span>Day 4</span></button>
+            <button class="hanja-day-chip" type="button" data-hday="4"><b>금</b><span>Day 5</span></button>
+            <button class="hanja-day-chip" type="button" data-hday="5"><b>주말</b><span>테스트</span></button>
+          </div>
+
+          <div id="hanjaStudyView">
+            <div class="hanja-theme-row">
+              <div>
+                <span class="hanja-day-pill" id="hanjaDayPill">DAY 1 · 월요일</span>
+                <h3 class="hanja-theme-title" id="hanjaThemeTitle">🌤️ 자연과 날씨</h3>
+              </div>
+              <span class="badge accent" id="hanjaDayProgress">익힌 한자 0 / 5</span>
+            </div>
+            <div class="hanja-pick-row" id="hanjaPickRow"></div>
+            <div class="hanja-main-card">
+              <div class="hanja-hero">
+                <div class="hanja-big-wrap">
+                  <span class="hanja-spark">✨</span>
+                  <div class="hanja-big" id="hanjaBig">氣</div>
+                </div>
+                <div class="hanja-mean">
+                  <span class="hanja-badge eum"><b>음</b><span id="hanjaEum">기</span></span>
+                  <span class="hanja-badge hun"><b>훈</b><span id="hanjaHun">기운</span></span>
+                  <span class="hanja-principle-chip" id="hanjaPrinciple">형성자</span>
+                </div>
+              </div>
+              <div class="hanja-summary" id="hanjaSummary"></div>
+              <div class="hanja-meta-row">
+                <span class="hanja-meta-chip" id="hanjaRadical">부수 气 · 기운 기</span>
+                <span class="hanja-meta-chip" id="hanjaStrokes">총 10획</span>
+              </div>
+              <div class="hanja-origin-box">
+                <div class="hanja-box-title"><span class="hanja-box-tag">💡 이렇게 유래했어요!</span><span class="hanja-principle-chip" id="hanjaOriginType">형성자</span></div>
+                <p id="hanjaOrigin"></p>
+              </div>
+              <div class="hanja-words-box">
+                <div class="hanja-box-title"><span class="hanja-box-tag">📘 시험에 나오는 활용 어휘</span></div>
+                <ul class="hanja-word-list" id="hanjaWords"></ul>
+              </div>
+              <button class="hanja-learn-btn" id="hanjaLearnBtn" type="button">이 한자 익혔어요!</button>
+              <div class="hanja-nav-row">
+                <button class="mini-btn" id="hanjaPrevBtn" type="button">← 이전</button>
+                <span class="hanja-card-idx" id="hanjaCardIdx">1 / 5 카드</span>
+                <button class="mini-btn" id="hanjaNextBtn" type="button">다음 →</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="hanjaQuizView" class="hidden">
+            <div class="hanja-theme-row">
+              <div>
+                <span class="hanja-day-pill" style="background:var(--info-soft); color:var(--info); border-color:var(--info);">주말 테스트</span>
+                <h3 class="hanja-theme-title">이번 주 25자 총정리</h3>
+              </div>
+              <span class="badge good" id="hanjaQuizBest">최고 기록: -</span>
+            </div>
+            <div id="hanjaQuizIntro">
+              <p class="hanja-quiz-desc">월~금 배운 한자 25자에서 랜덤 10문제가 나와요. 음·훈 맞추기와 활용 어휘 문제가 섞여 있고, 문제를 풀면 바로 정답과 해설을 확인할 수 있어요!</p>
+              <button class="btn-primary" id="hanjaQuizStartBtn" type="button">주말 테스트 시작</button>
+            </div>
+            <div id="hanjaQuizPlay" class="hidden">
+              <div class="quiz-box">
+                <div class="quiz-head">
+                  <span class="badge accent" id="hanjaQuizType">음 맞추기</span>
+                  <span class="badge" id="hanjaQuizProgress">1 / 10</span>
+                </div>
+                <div class="quiz-prompt">
+                  <div class="quiz-q-word" id="hanjaQuizQ">문제</div>
+                  <div class="quiz-q-hint" id="hanjaQuizHint">힌트</div>
+                </div>
+                <div class="choice-list" id="hanjaQuizChoices"></div>
+                <div class="explain-box hidden" id="hanjaQuizExplain"></div>
+                <button class="btn-primary hidden" id="hanjaQuizNextBtn" type="button">다음 문제</button>
+                <button class="btn-secondary" id="hanjaQuizQuitBtn" type="button">테스트 그만두기</button>
+              </div>
+            </div>
+            <div id="hanjaQuizResult" class="hidden">
+              <div class="summary-box">
+                <div class="badge good" id="hanjaQuizResultBadge">CLEAR!</div>
+                <div class="summary-score" id="hanjaQuizScore">0 / 10</div>
+                <p id="hanjaQuizResultText" class="hanja-quiz-desc" style="margin-bottom:12px;"></p>
+                <div id="hanjaQuizWrongWrap" style="text-align:left; margin-bottom:12px;">
+                  <div class="hanja-quiz-wrong-title">틀린 문제 다시 보기</div>
+                  <div id="hanjaQuizWrongList" class="quest-list"></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <button class="btn-primary" id="hanjaQuizRetryBtn" type="button">다시 풀기</button>
+                  <button class="btn-secondary" id="hanjaQuizLearnBtn" type="button">학습 카드로 돌아가기</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2554,6 +2745,7 @@ main {
     if (isAdmin) renderRoster();
     renderGameBests(isAdmin ? null : me.id);
     renderClassRankings(targetClass, isAdmin ? null : me.id);
+    renderHanjaEntry();
     renderStatus(isAdmin, targetClass, me);
   }
 
@@ -3367,6 +3559,452 @@ main {
     renderAll();
   }
 
+  // ---------- 오늘의 한자 카드 (월~금 5자씩 25자 + 주말 테스트) ----------
+  // 한자 데이터: 『빠작 중학 국어 한자 어휘』 표제어에서 중3~고등 필수 25자를 5개 테마로 엄선.
+  // 음·훈·부수·총획(한국어문회·한국 한자사전 기준)·유래·활용 어휘를 검증해 적었다.
+  const HANJA_WEEK = [
+    {
+      day: 1, dayLabel: '월', theme: '자연과 날씨', emoji: '🌤️',
+      chars: [
+        {
+          h: '氣', eum: '기', hun: '기운', rad: '气', radName: '기운 기', strokes: 10, type: '형성',
+          origin: '气(수증기 기)가 소리를, 米(쌀 미)가 뜻을 맡은 형성자예요. 쌀을 찌는 김이 피어오르는 모습에서 ‘기운·숨결’이라는 뜻이 되었어요.',
+          words: [['기색(氣色)', '마음의 작용으로 얼굴에 드러나는 빛'], ['기세(氣勢)', '기운차게 뻗치는 모양이나 상태'], ['대기(大氣)', '지구를 둘러싸고 있는 공기']],
+          blankQ: '□色', blankWord: '기색', blankFull: '氣色', blankHint: '마음의 작용으로 얼굴에 드러나는 빛', inWord: '기세(氣勢)'
+        },
+        {
+          h: '冷', eum: '랭', hun: '차다', rad: '冫', radName: '얼음 빙', strokes: 7, type: '형성',
+          origin: '冫(얼음 빙)이 뜻을, 令(하여금 령)이 소리를 맡은 형성자예요. 물이 얼어붙을 만큼 ‘차갑다’는 뜻이 되었어요.',
+          words: [['냉담(冷淡)', '태도나 마음씨가 동정심 없이 차가움'], ['냉소(冷笑)', '쌀쌀한 태도로 비웃음'], ['냉정(冷靜)', '생각이나 행동이 감정에 좌우되지 않고 침착함']],
+          blankQ: '□淡', blankWord: '냉담', blankFull: '冷淡', blankHint: '태도나 마음씨가 동정심 없이 차가움', blankNote: '‘冷’은 첫 글자에 오면 ‘냉’으로 읽어요.', inWord: '냉담(冷淡)'
+        },
+        {
+          h: '滿', eum: '만', hun: '가득하다', rad: '水', radName: '물 수', strokes: 14, type: '형성',
+          origin: '氵(물 수)가 뜻을 맡고, 오른쪽 부분이 소리를 맡은 형성자예요. 물이 그릇에 넘칠 만큼 ‘가득 차다’는 뜻이 되었어요.',
+          words: [['만개(滿開)', '꽃이 활짝 다 핌'], ['만료(滿了)', '기한이 다 차서 끝남'], ['만족(滿足)', '원하는 대로 되어 흐뭇함']],
+          blankQ: '□開', blankWord: '만개', blankFull: '滿開', blankHint: '꽃이 활짝 다 핌', inWord: '만개(滿開)'
+        },
+        {
+          h: '明', eum: '명', hun: '밝다', rad: '日', radName: '날 일', strokes: 8, type: '회의',
+          origin: '해(日)와 달(月)이 나란히 있는 회의자예요. 해와 달이 모두 빛을 내는 모습에서 ‘밝다’는 뜻이 되었어요.',
+          words: [['규명(糾明)', '어떤 사실을 자세히 따져서 바로 밝힘'], ['명료(明瞭)', '뚜렷하고 분명함'], ['명암(明暗)', '밝음과 어두움']],
+          blankQ: '□瞭', blankWord: '명료', blankFull: '明瞭', blankHint: '뚜렷하고 분명함', inWord: '규명(糾明)', inWordNote: '‘규명’에서는 ‘밝히다’로 쓰였어요.'
+        },
+        {
+          h: '深', eum: '심', hun: '깊다', rad: '水', radName: '물 수', strokes: 11, type: '형성',
+          origin: '氵(물 수)가 뜻을 맡고, 오른쪽 부분이 소리를 맡은 형성자예요. 물이 깊숙이 들어간 모습에서 ‘깊다’는 뜻이 되었어요.',
+          words: [['심사숙고(深思熟考)', '깊이 잘 생각함'], ['심오(深奧)', '사상이나 이론 등이 깊이가 있고 오묘함'], ['심화(深化)', '정도나 상태가 점점 깊어짐']],
+          blankQ: '□思熟考', blankWord: '심사숙고', blankFull: '深思熟考', blankHint: '깊이 잘 생각함', inWord: '심사숙고(深思熟考)'
+        }
+      ]
+    },
+    {
+      day: 2, dayLabel: '화', theme: '배움과 기초', emoji: '📚',
+      chars: [
+        {
+          h: '文', eum: '문', hun: '글월', rad: '文', radName: '글월 문', strokes: 4, type: '상형',
+          origin: '가슴에 무늬를 새긴 사람의 모습을 본뜬 상형자예요. ‘무늬’라는 뜻에서 ‘글·글월’이라는 뜻으로 넓어졌어요.',
+          words: [['문맹(文盲)', '배우지 못하여 글을 읽거나 쓸 줄 모름'], ['문명(文明)', '인류가 이룩한 물질적·기술적·사회 구조적인 발전'], ['문체(文體)', '문장의 개성적 특색']],
+          blankQ: '□盲', blankWord: '문맹', blankFull: '文盲', blankHint: '배우지 못하여 글을 읽거나 쓸 줄 모름', inWord: '문맹(文盲)'
+        },
+        {
+          h: '基', eum: '기', hun: '터', rad: '土', radName: '흙 토', strokes: 11, type: '형성',
+          origin: '土(흙 토)가 뜻을, 其(그 기)가 소리를 맡은 형성자예요. 흙을 높이 쌓아 만든 ‘터·기초’라는 뜻이에요.',
+          words: [['기반(基盤)', '기초가 되는 바탕'], ['기초(基礎)', '사물이나 일 등의 기본이 되는 것'], ['기본형(基本形)', '기본이 되는 꼴이나 형식']],
+          blankQ: '□盤', blankWord: '기반', blankFull: '基盤', blankHint: '기초가 되는 바탕', inWord: '기반(基盤)'
+        },
+        {
+          h: '究', eum: '구', hun: '연구하다', rad: '穴', radName: '구멍 혈', strokes: 7, type: '형성',
+          origin: '穴(구멍 혈)이 뜻을, 九(아홉 구)가 소리를 맡은 형성자예요. 구멍을 끝까지 파고 들어간다는 데서 ‘연구하다’는 뜻이 되었어요.',
+          words: [['탐구(探究)', '진리, 학문 등을 파고들어 깊이 연구함'], ['강구(講究)', '좋은 대책과 방법을 궁리하여 찾아냄'], ['연구(硏究)', '어떤 일이나 사물에 대하여 깊이 있게 조사하고 생각하여 진리를 따져 보는 일']],
+          blankQ: '探□', blankWord: '탐구', blankFull: '探究', blankHint: '진리, 학문 등을 파고들어 깊이 연구함', inWord: '탐구(探究)'
+        },
+        {
+          h: '博', eum: '박', hun: '넓다', rad: '十', radName: '열 십', strokes: 12, type: '형성',
+          origin: '十(열 십)이 뜻을 맡고, 오른쪽 尃가 소리를 맡은 형성자예요. 넓게 펼쳐 많은 것을 안다는 데서 ‘넓다’는 뜻이 되었어요.',
+          words: [['해박(該博)', '여러 방면으로 학식이 넓음'], ['박애(博愛)', '모든 사람을 평등하게 사랑함']],
+          blankQ: '□愛', blankWord: '박애', blankFull: '博愛', blankHint: '모든 사람을 평등하게 사랑함', inWord: '해박(該博)'
+        },
+        {
+          h: '錄', eum: '록', hun: '기록하다', rad: '金', radName: '쇠 금', strokes: 16, type: '형성',
+          origin: '金(쇠 금)이 뜻을, 彔(새길 록)이 소리를 맡은 형성자예요. 쇠붙이에 새겨 남긴다는 데서 ‘기록하다’는 뜻이 되었어요.',
+          words: [['녹취(錄取)', '방송 등의 내용을 녹음하거나 글로 옮겨 기록함'], ['부록(附錄)', '본문 끝에 덧붙이는 기록'], ['초록(抄錄)', '필요한 부분만을 뽑아서 적음']],
+          blankQ: '附□', blankWord: '부록', blankFull: '附錄', blankHint: '본문 끝에 덧붙이는 기록', inWord: '녹취(錄取)'
+        }
+      ]
+    },
+    {
+      day: 3, dayLabel: '수', theme: '마음과 생각', emoji: '💛',
+      chars: [
+        {
+          h: '心', eum: '심', hun: '마음', rad: '心', radName: '마음 심', strokes: 4, type: '상형',
+          origin: '사람의 심장 모양을 본뜬 상형자예요. 심장이 뛰는 자리에서 ‘마음’이라는 뜻이 되었어요.',
+          words: [['심취(心醉)', '어떤 일이나 사람에 깊이 빠져 마음을 빼앗김'], ['일편단심(一片丹心)', '진심에서 우러나오는 변치 않는 마음'], ['수심(愁心)', '매우 근심함']],
+          blankQ: '一片丹□', blankWord: '일편단심', blankFull: '一片丹心', blankHint: '진심에서 우러나오는 변치 않는 마음', inWord: '심취(心醉)'
+        },
+        {
+          h: '思', eum: '사', hun: '생각', rad: '心', radName: '마음 심', strokes: 9, type: '회의',
+          origin: '원래 위쪽은 囟(정수리), 아래쪽은 心(마음)이었어요. 머리로 생각하고 마음으로 헤아린다는 뜻이에요. (지금은 田처럼 보여요!)',
+          words: [['사색(思索)', '어떤 것에 대하여 깊이 생각하고 이치를 따짐'], ['사상(思想)', '어떠한 사물에 대하여 가지고 있는 구체적인 사고나 생각'], ['역지사지(易地思之)', '처지를 바꾸어서 생각하여 봄']],
+          blankQ: '易地□之', blankWord: '역지사지', blankFull: '易地思之', blankHint: '처지를 바꾸어서 생각하여 봄', inWord: '사색(思索)'
+        },
+        {
+          h: '念', eum: '념', hun: '생각', rad: '心', radName: '마음 심', strokes: 8, type: '형성',
+          origin: '今(이제 금)이 소리를, 心(마음 심)이 뜻을 맡은 형성자예요. 마음속에 생각을 담아 두는 글자예요.',
+          words: [['염두(念頭)', '생각의 시초'], ['염려(念慮)', '앞일에 대하여 마음을 써서 걱정함'], ['체념(諦念)', '희망을 버리고 아주 단념함']],
+          blankQ: '□頭', blankWord: '염두', blankFull: '念頭', blankHint: '생각의 시초', blankNote: '‘念’은 첫 글자에 오면 ‘염’으로 읽어요.', inWord: '염원(念願)'
+        },
+        {
+          h: '意', eum: '의', hun: '뜻', rad: '心', radName: '마음 심', strokes: 13, type: '회의',
+          origin: '音(소리 음)과 心(마음 심)이 합쳐진 회의자예요. 마음속에서 울리는 소리, 곧 ‘뜻’이라는 의미예요.',
+          words: [['고의(故意)', '일부러 하는 생각이나 태도'], ['득의(得意)', '일이 뜻대로 이루어져 만족해하거나 뽐냄'], ['의기소침(意氣銷沈)', '기운이 없어지고 풀이 죽음']],
+          blankQ: '故□', blankWord: '고의', blankFull: '故意', blankHint: '일부러 하는 생각이나 태도', inWord: '고의(故意)'
+        },
+        {
+          h: '信', eum: '신', hun: '믿다', rad: '人', radName: '사람 인', strokes: 9, type: '회의',
+          origin: '사람(人)과 말(言)이 합쳐진 회의자예요. 사람이 한 말은 지켜야 믿을 수 있다는 데서 ‘믿다’는 뜻이 되었어요.',
+          words: [['신념(信念)', '굳게 믿는 마음'], ['신용(信用)', '사람이나 사물을 믿어 의심하지 않음'], ['적신호(赤信號)', '정지를 표시하는 붉은 신호']],
+          blankQ: '□念', blankWord: '신념', blankFull: '信念', blankHint: '굳게 믿는 마음', inWord: '신념(信念)'
+        }
+      ]
+    },
+    {
+      day: 4, dayLabel: '목', theme: '행동과 변화', emoji: '🏃',
+      chars: [
+        {
+          h: '起', eum: '기', hun: '일어나다', rad: '走', radName: '달릴 주', strokes: 10, type: '형성',
+          origin: '走(달릴 주)가 뜻을, 己(몸 기)가 소리를 맡은 형성자예요. 몸을 일으켜 달려 나간다는 데서 ‘일어나다’는 뜻이 되었어요.',
+          words: [['기원(起源)', '사물이 처음으로 생김 또는 그 근원'], ['기점(起點)', '어떠한 것이 처음으로 일어나거나 시작되는 곳'], ['기거(起居)', '일정한 곳에서 먹고 자는 등의 일상생활을 함']],
+          blankQ: '□源', blankWord: '기원', blankFull: '起源', blankHint: '사물이 처음으로 생김 또는 그 근원', inWord: '기원(起源)'
+        },
+        {
+          h: '動', eum: '동', hun: '움직이다', rad: '力', radName: '힘 력', strokes: 11, type: '형성',
+          origin: '力(힘 력)이 뜻을, 重(무거울 중)이 소리를 맡은 형성자예요. 무거운 것을 힘으로 들어 움직인다는 데서 ‘움직이다’는 뜻이 되었어요.',
+          words: [['거동(擧動)', '몸을 움직임 또는 그런 태도'], ['동선(動線)', '사람이나 물건이 움직이는 자취나 방향을 나타내는 선'], ['가동(稼動)', '사람이나 기계 등이 움직여 일함']],
+          blankQ: '□線', blankWord: '동선', blankFull: '動線', blankHint: '사람이나 물건이 움직이는 자취나 방향을 나타내는 선', inWord: '거동(擧動)'
+        },
+        {
+          h: '進', eum: '진', hun: '나아가다', rad: '辵', radName: '책받침 착', strokes: 12, type: '회의',
+          origin: '辶(가다)와 隹(새 추)가 합쳐진 회의자예요. 새는 뒤로 걷지 못하고 앞으로만 걸어간다는 데서 ‘나아가다’는 뜻이 되었어요.',
+          words: [['진보(進步)', '정도나 수준이 나아지거나 높아짐'], ['진취적(進取的)', '적극적으로 나아가 일을 이룩하는 것'], ['진화(進化)', '일이나 사물 등이 점점 발달하여 감']],
+          blankQ: '□步', blankWord: '진보', blankFull: '進步', blankHint: '정도나 수준이 나아지거나 높아짐', inWord: '진보(進步)'
+        },
+        {
+          h: '變', eum: '변', hun: '변하다', rad: '言', radName: '말씀 언', strokes: 23, type: '형성',
+          origin: '소리를 나타내는 윗부분과 攵(칠 복)이 합쳐진 형성자예요. 얽힌 실을 풀어 다시 고친다는 데서 ‘변하다’는 뜻이 되었어요.',
+          words: [['변모(變貌)', '모양이나 모습이 달라지거나 바뀜'], ['변천(變遷)', '세월의 흐름에 따라 바뀌고 변함'], ['변화무쌍(變化無雙)', '변하는 정도가 비할 데 없이 심함']],
+          blankQ: '□貌', blankWord: '변모', blankFull: '變貌', blankHint: '모양이나 모습이 달라지거나 바뀜', inWord: '변모(變貌)'
+        },
+        {
+          h: '成', eum: '성', hun: '이루다', rad: '戈', radName: '창 과', strokes: 7, type: '형성',
+          origin: '戊(창 무)가 뜻을, 丁(못 정)이 소리를 맡은 형성자예요. 본래 ‘성벽(城)’을 뜻하다가 ‘이루다’는 뜻으로 쓰이게 되었어요.',
+          words: [['달성(達成)', '목적한 것을 이룸'], ['성취감(成就感)', '목적한 바를 이루었다는 느낌'], ['양성(養成)', '가르쳐서 유능한 사람을 길러 냄']],
+          blankQ: '達□', blankWord: '달성', blankFull: '達成', blankHint: '목적한 것을 이룸', inWord: '달성(達成)'
+        }
+      ]
+    },
+    {
+      day: 5, dayLabel: '금', theme: '사회와 이치', emoji: '⚖️',
+      chars: [
+        {
+          h: '理', eum: '리', hun: '다스리다', rad: '玉', radName: '구슬 옥', strokes: 11, type: '형성',
+          origin: '玉(옥 옥)이 뜻을, 里(마을 리)가 소리를 맡은 형성자예요. 옥의 결을 따라 다듬는다는 데서 ‘다스리다·이치’라는 뜻이 되었어요.',
+          words: [['이치(理致)', '정당하고 도리에 맞는 원리'], ['이상(理想)', '생각할 수 있는 범위 안에서 가장 완전하다고 여겨지는 상태'], ['이성적(理性的)', '올바른 가치와 지식을 가지고 논리에 맞게 생각하고 판단하는 능력에 바탕을 둔 것']],
+          blankQ: '□致', blankWord: '이치', blankFull: '理致', blankHint: '정당하고 도리에 맞는 원리', inWord: '이상(理想)', inWordNote: '‘理’는 ‘다스리다’라는 뜻에서 ‘이치·도리’로 넓어졌어요.'
+        },
+        {
+          h: '利', eum: '리', hun: '이롭다', rad: '刀', radName: '칼 도', strokes: 7, type: '회의',
+          origin: '禾(벼 화)와 刀(칼 도)가 합쳐진 회의자예요. 벼를 칼로 베어 이득을 얻는다는 데서 ‘이롭다’는 뜻이 되었어요. ‘날카롭다’는 뜻도 있어요.',
+          words: [['이점(利點)', '이로운 점'], ['예리(銳利)', '끝이 뾰족하거나 날이 선 상태'], ['이타적(利他的)', '자기의 이익보다 다른 이의 이익을 더 꾀하는 것']],
+          blankQ: '銳□', blankWord: '예리', blankFull: '銳利', blankHint: '끝이 뾰족하거나 날이 선 상태', inWord: '이점(利點)'
+        },
+        {
+          h: '民', eum: '민', hun: '백성', rad: '氏', radName: '각시 씨', strokes: 5, type: '상형',
+          origin: '눈을 바늘 같은 도구로 찌르는 모습을 본뜬 상형자예요. 옛날에는 종이나 포로를 뜻했는데, 뒤에 ‘백성’이라는 뜻으로 자리 잡았어요.',
+          words: [['민간(民間)', '일반 백성들 사이'], ['민심(民心)', '백성의 마음'], ['민초(民草)', '‘백성’을 질긴 생명력을 가진 잡초에 비유한 말']],
+          blankQ: '□心', blankWord: '민심', blankFull: '民心', blankHint: '백성의 마음', inWord: '민심(民心)'
+        },
+        {
+          h: '世', eum: '세', hun: '세상', rad: '一', radName: '한 일', strokes: 5, type: '회의',
+          origin: '十(열) 세 개가 이어져 있는 회의자예요. 옛사람들은 30년을 한 ‘세대’로 보았고, 여기서 ‘세상·대를 잇는다’는 뜻이 나왔어요.',
+          words: [['세대(世代)', '같은 시대에 살며 공통 의식을 가진 비슷한 연령층'], ['세속(世俗)', '세상의 일반적인 풍속'], ['세상만사(世上萬事)', '세상에서 일어나는 온갖 일']],
+          blankQ: '□代', blankWord: '세대', blankFull: '世代', blankHint: '같은 시대에 살며 공통 의식을 가진 비슷한 연령층', inWord: '세대(世代)'
+        },
+        {
+          h: '德', eum: '덕', hun: '덕', rad: '彳', radName: '두인변', strokes: 15, type: '형성',
+          origin: '彳(걸을 행)과 心(마음 심)이 뜻을, 直(곧을 직)이 소리를 맡은 형성자예요. 곧은 마음으로 나아가는 것이 ‘덕’이에요.',
+          words: [['덕목(德目)', '충·효·인·의 등의 덕을 분류하는 명목'], ['덕담(德談)', '남이 잘되기를 비는 말'], ['덕성(德性)', '어질고 너그러운 성질']],
+          blankQ: '□目', blankWord: '덕목', blankFull: '德目', blankHint: '충·효·인·의 등의 덕을 분류하는 명목', inWord: '덕목(德目)'
+        }
+      ]
+    }
+  ];
+  const HANJA_WEEKDAYS = ['월', '화', '수', '목', '금'];
+  const HANJA_FLAT = [];
+  HANJA_WEEK.forEach((d, di) => d.chars.forEach((c, ci) => HANJA_FLAT.push(Object.assign({}, c, { dayIdx: di, charIdx: ci }))));
+
+  let hanjaDay = 0, hanjaIdx = 0;
+  let hanjaQuizItems = [], hanjaQuizIdx = 0, hanjaQuizScore = 0, hanjaQuizWrong = [];
+
+  function hanjaStoreKeys() {
+    const sid = (session && session.role === 'student' && session.studentId) ? session.studentId : null;
+    return sid
+      ? { learned: sKey(sid, 'hanja_learned'), best: sKey(sid, 'hanja_quiz_best') }
+      : { learned: 'es2_hanja_learned', best: 'es2_hanja_quiz_best' };
+  }
+  function getHanjaLearned() {
+    const arr = getJSON(hanjaStoreKeys().learned, []);
+    return Array.isArray(arr) ? Array.from(new Set(arr.filter(x => typeof x === 'string'))) : [];
+  }
+  function setHanjaLearned(arr) {
+    setLS(hanjaStoreKeys().learned, JSON.stringify(Array.from(new Set(arr))));
+  }
+  function getHanjaBest() {
+    return parseInt(getLS(hanjaStoreKeys().best, '0'), 10) || 0;
+  }
+  function setHanjaBest(n) {
+    setLS(hanjaStoreKeys().best, String(n));
+  }
+  function hanjaHasBatchim(word) {
+    const s = String(word || '');
+    if (!s) return false;
+    const code = s.charCodeAt(s.length - 1) - 0xAC00;
+    return code >= 0 && code < 11172 && (code % 28) !== 0;
+  }
+  function hanjaSummaryText(it) {
+    const eunneun = hanjaHasBatchim(it.eum) ? '은' : '는';
+    if (it.hun.endsWith('다')) return `${it.h}(${it.eum})${eunneun} ‘<mark>${it.hun}</mark>’는 뜻을 나타내는 글자예요!`;
+    return `${it.h}(${it.eum})${eunneun} <mark>${it.hun}</mark>${hanjaHasBatchim(it.hun) ? '을' : '를'} 나타내는 글자예요!`;
+  }
+
+  function renderHanjaEntry() {
+    const learned = getHanjaLearned();
+    const done = HANJA_FLAT.filter(x => learned.includes(x.h)).length;
+    const prog = document.getElementById('hanjaEntryProgress');
+    if (prog) prog.textContent = `${done}/25`;
+    const badge = document.getElementById('hanjaTotalBadge');
+    if (badge) badge.textContent = `${done} / 25`;
+  }
+
+  function openHanjaStudy() {
+    document.getElementById('gameMenu').classList.add('hidden');
+    document.getElementById('gamePlay').classList.add('hidden');
+    document.getElementById('gameSummary').classList.add('hidden');
+    document.getElementById('classRankCard').classList.add('hidden');
+    document.getElementById('hanjaStudy').classList.remove('hidden');
+    renderHanjaStudy();
+    const el = document.getElementById('hanjaStudy');
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function closeHanjaStudy() {
+    document.getElementById('hanjaStudy').classList.add('hidden');
+    document.getElementById('gameMenu').classList.remove('hidden');
+    document.getElementById('classRankCard').classList.remove('hidden');
+    renderHanjaEntry();
+  }
+
+  function renderHanjaStudy() {
+    renderHanjaEntry();
+    if (hanjaDay < 0 || hanjaDay > 5) hanjaDay = 0;
+    document.querySelectorAll('#hanjaDayBar [data-hday]').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.hday) === hanjaDay);
+    });
+    const isWeekend = hanjaDay === 5;
+    document.getElementById('hanjaStudyView').classList.toggle('hidden', isWeekend);
+    document.getElementById('hanjaQuizView').classList.toggle('hidden', !isWeekend);
+    if (isWeekend) { renderHanjaQuizIntro(); return; }
+    renderHanjaStudyCard();
+  }
+
+  function renderHanjaStudyCard() {
+    const day = HANJA_WEEK[hanjaDay];
+    if (hanjaIdx < 0 || hanjaIdx >= day.chars.length) hanjaIdx = 0;
+    const learned = getHanjaLearned();
+    const dayDone = day.chars.filter(x => learned.includes(x.h)).length;
+    document.getElementById('hanjaDayPill').textContent = `DAY ${day.day} · ${HANJA_WEEKDAYS[hanjaDay]}요일`;
+    document.getElementById('hanjaThemeTitle').textContent = `${day.emoji} ${day.theme}`;
+    document.getElementById('hanjaDayProgress').textContent = `익힌 한자 ${dayDone} / ${day.chars.length}`;
+
+    const pick = document.getElementById('hanjaPickRow');
+    pick.innerHTML = '';
+    day.chars.forEach((it, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hanja-pick-btn' + (i === hanjaIdx ? ' active' : '');
+      b.setAttribute('aria-label', `${it.h} ${it.eum} ${it.hun}`);
+      b.innerHTML = `${learned.includes(it.h) ? '<span class="hp-check">✓</span>' : ''}<span class="hp-char">${esc(it.h)}</span><span class="hp-mean">${esc(it.eum)} · ${esc(it.hun)}</span>`;
+      b.addEventListener('click', () => { hanjaIdx = i; renderHanjaStudy(); });
+      pick.appendChild(b);
+    });
+
+    const it = day.chars[hanjaIdx];
+    const isLearned = learned.includes(it.h);
+    document.getElementById('hanjaBig').textContent = it.h;
+    document.getElementById('hanjaEum').textContent = it.eum;
+    document.getElementById('hanjaHun').textContent = it.hun;
+    document.getElementById('hanjaPrinciple').textContent = `${it.type}자`;
+    document.getElementById('hanjaSummary').innerHTML = hanjaSummaryText(it);
+    document.getElementById('hanjaRadical').textContent = `부수 ${it.rad} · ${it.radName}`;
+    document.getElementById('hanjaStrokes').textContent = `총 ${it.strokes}획`;
+    document.getElementById('hanjaOriginType').textContent = `${it.type}자`;
+    document.getElementById('hanjaOrigin').textContent = it.origin;
+    document.getElementById('hanjaWords').innerHTML = it.words
+      .map(w => `<li><b>${esc(w[0])}</b><span>${esc(w[1])}</span></li>`).join('');
+    const learnBtn = document.getElementById('hanjaLearnBtn');
+    learnBtn.classList.toggle('done', isLearned);
+    learnBtn.textContent = isLearned ? '✓ 익힌 한자예요! (다시 누르면 취소)' : '이 한자 익혔어요!';
+    document.getElementById('hanjaCardIdx').textContent = `${hanjaIdx + 1} / ${day.chars.length} 카드`;
+    document.getElementById('hanjaPrevBtn').disabled = hanjaIdx === 0;
+    document.getElementById('hanjaNextBtn').disabled = hanjaIdx === day.chars.length - 1;
+  }
+
+  function toggleHanjaLearned() {
+    if (hanjaDay === 5) return;
+    const day = HANJA_WEEK[hanjaDay];
+    const it = day.chars[hanjaIdx];
+    const learned = getHanjaLearned();
+    if (learned.includes(it.h)) {
+      setHanjaLearned(learned.filter(x => x !== it.h));
+      toast(`‘${it.h}’ 익힘을 취소했어요`);
+    } else {
+      const next = [...learned, it.h];
+      setHanjaLearned(next);
+      const dayDone = day.chars.filter(x => next.includes(x.h)).length;
+      toast(dayDone === day.chars.length
+        ? `DAY ${day.day}! ${day.chars.length}자를 모두 익혔어요 🎉`
+        : `‘${it.h}’ 한자를 익혔어요! ✓ (${dayDone}/${day.chars.length})`);
+    }
+    renderHanjaStudy();
+  }
+
+  // ----- 주말 테스트 -----
+  function hanjaPickChoices(answer, pool) {
+    const out = [answer];
+    const rest = shuffleArr(Array.from(new Set(pool)).filter(x => x && x !== answer));
+    for (let i = 0; i < rest.length && out.length < 4; i++) out.push(rest[i]);
+    return shuffleArr(out);
+  }
+  function buildHanjaQuiz() {
+    const picked = shuffleArr(HANJA_FLAT).slice(0, 10);
+    const types = shuffleArr(['sound', 'sound', 'sound', 'hun', 'hun', 'hun', 'word', 'word', 'meaning', 'meaning']);
+    const eums = HANJA_FLAT.map(x => x.eum);
+    const huns = HANJA_FLAT.map(x => x.hun);
+    const hanjas = HANJA_FLAT.map(x => x.h);
+    return picked.map((it, i) => {
+      const type = types[i];
+      let tag, q, hint, answer, exp, opts;
+      if (type === 'sound') {
+        tag = '음 맞추기';
+        q = `‘${it.h}’의 음(소리)은?`;
+        hint = `뜻(훈)은 ‘${it.hun}’이에요`;
+        answer = it.eum;
+        exp = `‘${it.h}’${hanjaHasBatchim(it.eum) ? '은' : '는'} 훈이 ‘${it.hun}’, 음이 ‘${it.eum}’${hanjaHasBatchim(it.eum) ? '이에요' : '예요'}.`;
+        opts = hanjaPickChoices(answer, eums);
+      } else if (type === 'hun') {
+        tag = '훈 맞추기';
+        q = `‘${it.h}’의 뜻(훈)은?`;
+        hint = `소리(음)는 ‘${it.eum}’이에요`;
+        answer = it.hun;
+        exp = `‘${it.h}’${hanjaHasBatchim(it.eum) ? '은' : '는'} 훈이 ‘${it.hun}’, 음이 ‘${it.eum}’${hanjaHasBatchim(it.eum) ? '이에요' : '예요'}.`;
+        opts = hanjaPickChoices(answer, huns);
+      } else if (type === 'word') {
+        tag = '활용 어휘';
+        q = `‘${it.blankQ}’에 들어갈 한자는?`;
+        hint = `${it.blankWord} — ${it.blankHint}`;
+        answer = it.h;
+        exp = `‘${it.blankWord}’는 한자로 ${it.blankFull}라고 써요. ${it.blankHint}.${it.blankNote ? ' ' + it.blankNote : ''}`;
+        opts = hanjaPickChoices(answer, hanjas);
+      } else {
+        tag = '어휘 속 뜻';
+        q = `‘${it.inWord}’의 ‘${it.h}’${hanjaHasBatchim(it.eum) ? '은' : '는'} 무슨 뜻일까요?`;
+        hint = '어휘 속에서 쓰인 뜻을 생각해 보세요';
+        answer = it.hun;
+        exp = `‘${it.h}’${hanjaHasBatchim(it.eum) ? '은' : '는'} ‘${it.hun}’${it.hun.endsWith('다') ? '는' : '이라는'} 뜻이에요.${it.inWordNote ? ' ' + it.inWordNote : ''}`;
+        opts = hanjaPickChoices(answer, huns);
+      }
+      return { type, tag, q, hint, choices: opts, ansIdx: opts.indexOf(answer), answer, exp };
+    });
+  }
+  function renderHanjaQuizIntro() {
+    const best = getHanjaBest();
+    document.getElementById('hanjaQuizBest').textContent = best > 0 ? `최고 기록: ${best} / 10` : '최고 기록: -';
+  }
+  function resetHanjaQuizView() {
+    document.getElementById('hanjaQuizIntro').classList.remove('hidden');
+    document.getElementById('hanjaQuizPlay').classList.add('hidden');
+    document.getElementById('hanjaQuizResult').classList.add('hidden');
+  }
+  function startHanjaQuiz() {
+    hanjaQuizItems = buildHanjaQuiz();
+    hanjaQuizIdx = 0; hanjaQuizScore = 0; hanjaQuizWrong = [];
+    document.getElementById('hanjaQuizIntro').classList.add('hidden');
+    document.getElementById('hanjaQuizResult').classList.add('hidden');
+    document.getElementById('hanjaQuizPlay').classList.remove('hidden');
+    renderHanjaQuizStep();
+  }
+  function renderHanjaQuizStep() {
+    const it = hanjaQuizItems[hanjaQuizIdx];
+    document.getElementById('hanjaQuizType').textContent = it.tag;
+    document.getElementById('hanjaQuizProgress').textContent = `${hanjaQuizIdx + 1} / ${hanjaQuizItems.length}`;
+    document.getElementById('hanjaQuizQ').textContent = it.q;
+    document.getElementById('hanjaQuizHint').textContent = it.hint;
+    const exp = document.getElementById('hanjaQuizExplain');
+    exp.classList.add('hidden');
+    exp.textContent = '';
+    const nextBtn = document.getElementById('hanjaQuizNextBtn');
+    nextBtn.classList.add('hidden');
+    nextBtn.textContent = hanjaQuizIdx === hanjaQuizItems.length - 1 ? '결과 보기' : '다음 문제';
+    const cl = document.getElementById('hanjaQuizChoices');
+    cl.innerHTML = '';
+    it.choices.forEach((label, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice-btn' + (it.type === 'word' ? ' hanja-choice' : '');
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#hanjaQuizChoices .choice-btn').forEach((btn2, i) => {
+          btn2.disabled = true;
+          if (i === it.ansIdx) btn2.classList.add('correct');
+          if (i === idx && idx !== it.ansIdx) btn2.classList.add('wrong');
+        });
+        const ok = idx === it.ansIdx;
+        if (ok) hanjaQuizScore++;
+        else hanjaQuizWrong.push({ q: it.q, answer: it.answer, exp: it.exp });
+        exp.textContent = (ok ? '정답! ' : '아쉬워요! ') + it.exp;
+        exp.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+      });
+      cl.appendChild(b);
+    });
+  }
+  function finishHanjaQuiz() {
+    const total = hanjaQuizItems.length;
+    const score = hanjaQuizScore;
+    const best = getHanjaBest();
+    if (score > best) setHanjaBest(score);
+    const bestNow = Math.max(best, score);
+    document.getElementById('hanjaQuizPlay').classList.add('hidden');
+    document.getElementById('hanjaQuizResult').classList.remove('hidden');
+    document.getElementById('hanjaQuizBest').textContent = `최고 기록: ${bestNow} / ${total}`;
+    document.getElementById('hanjaQuizScore').textContent = `${score} / ${total}`;
+    document.getElementById('hanjaQuizResultBadge').textContent = score === total ? 'PERFECT!' : (score >= 7 ? 'GREAT!' : 'CLEAR!');
+    document.getElementById('hanjaQuizResultText').textContent = score === total
+      ? '완벽해요! 이번 주 25자를 모두 정리했어요 💛'
+      : (hanjaQuizWrong.length ? `틀린 문제 ${hanjaQuizWrong.length}개를 아래에서 다시 확인해 보세요.` : '테스트를 마쳤어요!');
+    const wrongWrap = document.getElementById('hanjaQuizWrongWrap');
+    const wrongList = document.getElementById('hanjaQuizWrongList');
+    if (!hanjaQuizWrong.length) {
+      wrongWrap.style.display = 'none';
+      wrongList.innerHTML = '';
+    } else {
+      wrongWrap.style.display = '';
+      wrongList.innerHTML = hanjaQuizWrong.map((w, i) =>
+        `<div class="wrong-item"><div class="wrong-q">${i + 1}. ${esc(w.q)}</div><div class="wrong-a">정답: ${esc(w.answer)}</div><div class="wrong-exp">${esc(w.exp)}</div></div>`
+      ).join('');
+    }
+    renderHanjaEntry();
+  }
+
   // ---------- Wire Events ----------
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -3590,6 +4228,40 @@ main {
   document.getElementById('quizQuitBtn').addEventListener('click', backMenu);
   document.getElementById('summaryBackBtn').addEventListener('click', backMenu);
   document.getElementById('summaryRetryBtn').addEventListener('click', () => startGame(activeGame));
+
+  // 오늘의 한자 카드 events
+  document.getElementById('hanjaEntryBtn').addEventListener('click', openHanjaStudy);
+  document.getElementById('hanjaBackBtn').addEventListener('click', closeHanjaStudy);
+  document.querySelectorAll('#hanjaDayBar [data-hday]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      hanjaDay = parseInt(btn.dataset.hday, 10) || 0;
+      hanjaIdx = 0;
+      resetHanjaQuizView();
+      renderHanjaStudy();
+    });
+  });
+  document.getElementById('hanjaLearnBtn').addEventListener('click', toggleHanjaLearned);
+  document.getElementById('hanjaPrevBtn').addEventListener('click', () => {
+    if (hanjaIdx > 0) { hanjaIdx--; renderHanjaStudy(); }
+  });
+  document.getElementById('hanjaNextBtn').addEventListener('click', () => {
+    if (hanjaDay < 5 && hanjaIdx < HANJA_WEEK[hanjaDay].chars.length - 1) { hanjaIdx++; renderHanjaStudy(); }
+  });
+  document.getElementById('hanjaQuizStartBtn').addEventListener('click', startHanjaQuiz);
+  document.getElementById('hanjaQuizRetryBtn').addEventListener('click', startHanjaQuiz);
+  document.getElementById('hanjaQuizNextBtn').addEventListener('click', () => {
+    if (hanjaQuizIdx < hanjaQuizItems.length - 1) { hanjaQuizIdx++; renderHanjaQuizStep(); }
+    else finishHanjaQuiz();
+  });
+  document.getElementById('hanjaQuizQuitBtn').addEventListener('click', () => {
+    resetHanjaQuizView();
+    renderHanjaStudy();
+  });
+  document.getElementById('hanjaQuizLearnBtn').addEventListener('click', () => {
+    hanjaDay = 0; hanjaIdx = 0;
+    resetHanjaQuizView();
+    renderHanjaStudy();
+  });
 
   document.getElementById('clearWrongBtn').addEventListener('click', () => {
     if (session && session.role === 'student') {
