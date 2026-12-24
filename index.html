@@ -830,6 +830,34 @@ main {
 .rank-score { font-family: var(--font-display); font-size: 13px; color: var(--good); white-space: nowrap; }
 .rank-empty { font-size: 12.5px; color: var(--ink-muted); padding: 4px 0; text-align: center; }
 
+
+  /* Sub-segment tabs (진도·클리닉 / 수업 영상) */
+  .subseg-bar { display:flex; gap:6px; margin-bottom:12px; background:var(--surface-2); padding:4px; border:2px solid var(--line); border-radius:12px; }
+  .subseg-btn { flex:1; border:none; background:transparent; color:var(--ink-muted); font-family:var(--font-body); font-size:13px; font-weight:700; padding:8px 10px; border-radius:8px; cursor:pointer; transition:all .15s; }
+  .subseg-btn.active { background:var(--accent); color:#fff; box-shadow:0 2px 0 rgba(0,0,0,.12); }
+
+  /* Video list & chips */
+  .video-chip-bar, .diff-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .diff-chip, .video-chip { border:2px solid var(--line); background:var(--surface); color:var(--ink); font-family:var(--font-body); font-size:12px; font-weight:700; padding:6px 11px; border-radius:999px; cursor:pointer; }
+  .diff-chip.active, .video-chip.active { background:var(--accent); border-color:var(--accent-dark, var(--accent)); color:#fff; }
+  .diff-chip[data-diff="easy"].active, .diff-chip[data-rank-diff="easy"].active { background:#2e9d63; border-color:#1f7a4a; color:#fff; }
+  .diff-chip[data-diff="mid"].active, .diff-chip[data-rank-diff="mid"].active { background:#d9822b; border-color:#a85f17; color:#fff; }
+  .diff-chip[data-diff="hard"].active, .diff-chip[data-rank-diff="hard"].active { background:#c93c3c; border-color:#962424; color:#fff; }
+  .badge.diff-easy { background:#e6f6ed; color:#1f7a4a; border-color:#8ed1ad; }
+  .badge.diff-mid { background:#fff3e0; color:#a85f17; border-color:#f0c078; }
+  .badge.diff-hard { background:#fdecec; color:#962424; border-color:#e89b9b; }
+  .video-card { border:2px solid var(--line); background:var(--surface); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .video-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .video-meta-left { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .video-title { font-size:14px; font-weight:800; color:var(--ink); line-height:1.35; }
+  .video-desc { font-size:12px; color:var(--ink-muted); line-height:1.45; white-space:pre-line; }
+  .video-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .video-play-btn { flex:1; min-width:140px; text-align:center; text-decoration:none; background:#03c75a; color:#fff; border:2px solid #029e47; border-radius:9px; padding:9px 12px; font-size:13px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+  .video-play-btn.disabled { background:var(--surface-2); color:var(--ink-muted); border-color:var(--line); pointer-events:none; }
+  .video-check-btn { border:2px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:9px; padding:9px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+  .video-check-btn.done { background:#e6f6ed; border-color:#2e9d63; color:#1f7a4a; }
+  .video-viewer-line { font-size:11.5px; color:var(--ink-muted); background:var(--surface-2); padding:6px 9px; border-radius:8px; line-height:1.4; }
+
 </style>
   <meta name="theme-color" content="#2E7D32">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1055,40 +1083,87 @@ main {
       <a class="prompt-link" href="prompt:이솔학원 미니앱에 반별 과제나 미니게임 문제를 추가해 주세요.">루비에게 과제 · 문제 세트 추가 부탁하기</a>
     </section>
 
-    <!-- TAB 2: PROGRESS & CLINIC -->
+    <!-- TAB 2: PROGRESS, CLINIC & BAND VIDEOS -->
     <section class="tab-panel" id="tab-log">
-      <div class="pixel-card">
-        <div class="card-head">
-          <h2 class="card-title" id="logCardTitle">진도 · 클리닉 피드백</h2>
-          <span class="badge info" id="logCountBadge">0건</span>
-        </div>
-        <div class="quest-list" id="logList"></div>
+      <div class="subseg-bar" role="tablist" aria-label="수업 기록 메뉴">
+        <button class="subseg-btn active" type="button" data-log-sub="clinic">📝 진도 · 클리닉</button>
+        <button class="subseg-btn" type="button" data-log-sub="video">🎬 수업 영상 (밴드)</button>
       </div>
 
-      <div class="pixel-card hidden" id="adminLogCard">
-        <div class="card-head">
-          <h2 class="card-title">선택한 반에 피드백 남기기</h2>
-          <span class="badge" id="adminLogClassBadge">전체</span>
+      <div id="logSubClinic">
+        <div class="pixel-card">
+          <div class="card-head">
+            <h2 class="card-title" id="logCardTitle">진도 · 클리닉 피드백</h2>
+            <span class="badge info" id="logCountBadge">0건</span>
+          </div>
+          <div class="quest-list" id="logList"></div>
         </div>
-        <div class="form-stack">
-          <div class="field">
-            <label for="logKind">구분</label>
-            <select id="logKind">
-              <option value="진도">수업 진도</option>
-              <option value="클리닉">클리닉 피드백</option>
-              <option value="수행평가">수행평가 첨삭</option>
-              <option value="공지">가정 안내</option>
-            </select>
+
+        <div class="pixel-card hidden" id="adminLogCard">
+          <div class="card-head">
+            <h2 class="card-title">선택한 반에 피드백 남기기</h2>
+            <span class="badge" id="adminLogClassBadge">전체</span>
           </div>
-          <div class="field">
-            <label for="logTitle">제목</label>
-            <input id="logTitle" type="text" placeholder="예: 음운 변동 교체·탈락 정리 완료">
+          <div class="form-stack">
+            <div class="field">
+              <label for="logKind">구분</label>
+              <select id="logKind">
+                <option value="진도">수업 진도</option>
+                <option value="클리닉">클리닉 피드백</option>
+                <option value="수행평가">수행평가 첨삭</option>
+                <option value="공지">가정 안내</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="logTitle">제목</label>
+              <input id="logTitle" type="text" placeholder="예: 음운 변동 교체·탈락 정리 완료">
+            </div>
+            <div class="field">
+              <label for="logBody">상세 내용</label>
+              <textarea id="logBody" placeholder="오늘 진도, 잘한 점, 보완할 포인트를 적어 주세요."></textarea>
+            </div>
+            <button class="btn-primary" id="addLogBtn" type="button">기록 등록하기</button>
           </div>
-          <div class="field">
-            <label for="logBody">상세 내용</label>
-            <textarea id="logBody" placeholder="오늘 진도, 잘한 점, 보완할 포인트를 적어 주세요."></textarea>
+        </div>
+      </div>
+
+      <div id="logSubVideo" class="hidden">
+        <div class="pixel-card">
+          <div class="card-head">
+            <h2 class="card-title" id="videoCardTitle">수업 영상</h2>
+            <span class="badge good" id="videoCountBadge">0편</span>
           </div>
-          <button class="btn-primary" id="addLogBtn" type="button">기록 등록하기</button>
+          <p style="font-size:12px; color:var(--ink-muted); margin:0 0 10px; line-height:1.45;">
+            버튼을 누르면 네이버 밴드의 해당 수업 영상 글로 바로 이동해요. 다 본 뒤 <b>시청 완료</b>를 눌러 주세요!
+          </p>
+          <div class="video-chip-bar" id="videoSessionChips"></div>
+          <div class="quest-list" id="videoList"></div>
+        </div>
+
+        <div class="pixel-card hidden" id="adminVideoCard">
+          <div class="card-head">
+            <h2 class="card-title">밴드 수업 영상 등록</h2>
+            <span class="badge" id="adminVideoClassBadge">전체</span>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <label for="vidSession">차시 / 주차</label>
+              <input id="vidSession" type="text" placeholder="예: 6차시 (또는 1주차)">
+            </div>
+            <div class="field">
+              <label for="vidTitle">영상 제목</label>
+              <input id="vidTitle" type="text" placeholder="예: 문법 요소 핵심 정리 1교시">
+            </div>
+            <div class="field">
+              <label for="vidUrl">네이버 밴드 글 링크</label>
+              <input id="vidUrl" type="url" placeholder="https://band.us/band/.../post/...">
+            </div>
+            <div class="field">
+              <label for="vidBody">안내 메모 (선택)</label>
+              <textarea id="vidBody" placeholder="예: 결석생은 다음 수업 전까지 시청 후 완료 체크해 주세요."></textarea>
+            </div>
+            <button class="btn-primary" id="addVideoBtn" type="button">수업 영상 등록하기</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1099,6 +1174,12 @@ main {
         <div class="card-head">
           <h2 class="card-title">국어 미니게임</h2>
           <span class="badge good">만점 시 하트 +1</span>
+        </div>
+        <div class="diff-bar" id="gameDiffBar" aria-label="난이도 선택">
+          <button class="diff-chip active" type="button" data-diff="all">전체 (랜덤)</button>
+          <button class="diff-chip" type="button" data-diff="easy">하 · 기초</button>
+          <button class="diff-chip" type="button" data-diff="mid">중 · 내신</button>
+          <button class="diff-chip" type="button" data-diff="hard">상 · 심화</button>
         </div>
         <div class="game-grid">
           <button class="game-tile" type="button" data-start-game="spelling">
@@ -1155,7 +1236,10 @@ main {
       <div id="gamePlay" class="pixel-card hidden">
         <div class="quiz-box">
           <div class="quiz-head">
-            <span class="badge accent" id="quizCategory">한글 맞춤법</span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="badge accent" id="quizCategory">한글 맞춤법</span>
+              <span class="badge" id="quizDiffBadge">전체</span>
+            </div>
             <span class="badge" id="quizProgress">1 / 8</span>
           </div>
           <div class="quiz-prompt">
@@ -1187,6 +1271,12 @@ main {
         <div class="card-head">
           <h2 class="card-title" id="classRankTitle">🏆 반별 미니게임 1~3위</h2>
           <span class="badge good">TOP 3</span>
+        </div>
+        <div class="diff-bar" id="rankDiffBar" aria-label="랭킹 난이도 선택">
+          <button class="diff-chip active" type="button" data-rank-diff="all">전체</button>
+          <button class="diff-chip" type="button" data-rank-diff="easy">하 · 기초</button>
+          <button class="diff-chip" type="button" data-rank-diff="mid">중 · 내신</button>
+          <button class="diff-chip" type="button" data-rank-diff="hard">상 · 심화</button>
         </div>
         <div id="classRankBoards"></div>
       </div>
@@ -1300,7 +1390,7 @@ main {
       </button>
       <button class="nav-btn" type="button" data-tab="log">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
-        진도·클리닉
+        수업·영상
       </button>
       <button class="nav-btn" type="button" data-tab="news">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
@@ -1930,7 +2020,33 @@ main {
 
   function getQuestState(sid, qid) { return getLS(sKey(sid, `q_${qid}`), 'todo'); }
   function setQuestState(sid, qid, st) { setLS(sKey(sid, `q_${qid}`), st); }
-  function getBest(sid, g) { return parseInt(getLS(sKey(sid, `best_${g}`), '0'), 10); }
+  const DIFF_META = {
+    all: { label: '전체', short: '전체', badge: 'info' },
+    easy: { label: '하 · 기초', short: '하', badge: 'diff-easy' },
+    mid: { label: '중 · 내신', short: '중', badge: 'diff-mid' },
+    hard: { label: '상 · 심화', short: '상', badge: 'diff-hard' }
+  };
+  let activeDiff = 'all';
+  let activeRankDiff = 'all';
+  let activeLogSub = 'clinic';
+  let activeVideoSession = '전체';
+  function bestKey(sid, g, diff = 'all') {
+    return diff && diff !== 'all' ? sKey(sid, `best_${g}_${diff}`) : sKey(sid, `best_${g}`);
+  }
+  function getBest(sid, g, diff = 'all') {
+    return parseInt(getLS(bestKey(sid, g, diff), '0'), 10) || 0;
+  }
+  function isVideoWatched(sid, vid) {
+    return getLS(sKey(sid, `vid_${vid}`), '0') === '1';
+  }
+  function setVideoWatched(sid, vid, flag) {
+    setLS(sKey(sid, `vid_${vid}`), flag ? '1' : '0');
+  }
+  function safeVideoUrl(raw) {
+    const u = String(raw || '').trim();
+    if (/^https?:\/\//i.test(u) || /^bandapp:\/\//i.test(u)) return u;
+    return '';
+  }
   function getPerfect(sid) { return parseInt(getLS(sKey(sid, 'perfect'), '0'), 10); }
   function getWrong(sid) { return getJSON(sKey(sid, 'wrong'), []); }
 
@@ -2125,6 +2241,8 @@ main {
     document.getElementById('adminQuestAdd').classList.toggle('hidden', !isAdmin);
     document.getElementById('adminRosterCard').classList.toggle('hidden', !isAdmin);
     document.getElementById('adminLogCard').classList.toggle('hidden', !isAdmin);
+    const avc = document.getElementById('adminVideoCard');
+    if (avc) avc.classList.toggle('hidden', !isAdmin);
     document.getElementById('heartRewardCard').classList.toggle('hidden', isAdmin);
 
     renderAttendance(isAdmin, targetClass, me);
@@ -2461,29 +2579,163 @@ main {
   }
 
   function renderLogs(isAdmin, cls) {
-    const logs = getLogsForClass(cls);
+    const allLogs = getLogsForClass(cls);
+    const clinicLogs = allLogs.filter(x => x && x.type !== 'video');
+    const videos = allLogs.filter(x => x && x.type === 'video');
+
+    // Sub-segment visibility
+    document.querySelectorAll('[data-log-sub]').forEach(b => {
+      b.classList.toggle('active', b.dataset.logSub === activeLogSub);
+    });
+    const subClinic = document.getElementById('logSubClinic');
+    const subVideo = document.getElementById('logSubVideo');
+    if (subClinic) subClinic.classList.toggle('hidden', activeLogSub !== 'clinic');
+    if (subVideo) subVideo.classList.toggle('hidden', activeLogSub !== 'video');
+
+    // Clinic / progress list
     document.getElementById('logCardTitle').textContent = `${cls} 진도 · 클리닉`;
-    document.getElementById('logCountBadge').textContent = `${logs.length}건`;
+    document.getElementById('logCountBadge').textContent = `${clinicLogs.length}건`;
     document.getElementById('adminLogClassBadge').textContent = cls;
     const list = document.getElementById('logList');
     list.innerHTML = '';
-    if (!logs.length) {
+    if (!clinicLogs.length) {
       list.innerHTML = `<div style="font-size:13px; color:var(--ink-muted); padding:8px 0;">아직 등록된 기록이 없어요.</div>`;
+    } else {
+      clinicLogs.forEach(l => {
+        const badgeCls = l.kind === '클리닉' ? 'accent' : l.kind === '수행평가' ? 'good' : l.kind === '진도' ? 'info' : 'warn';
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        item.innerHTML = `
+          <div class="log-top">
+            <span class="log-date">${escapeHtml(l.date)}</span>
+            <span class="badge ${badgeCls}">${escapeHtml(l.kind)}</span>
+          </div>
+          <div class="log-title">${escapeHtml(l.title)}</div>
+          <div class="log-desc">${escapeHtml(l.body)}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // Video list (Band links + completion check)
+    renderVideos(isAdmin, cls, videos);
+  }
+
+  function renderVideos(isAdmin, cls, videos) {
+    const vTitle = document.getElementById('videoCardTitle');
+    const vBadge = document.getElementById('videoCountBadge');
+    const avBadge = document.getElementById('adminVideoClassBadge');
+    const chipBar = document.getElementById('videoSessionChips');
+    const vList = document.getElementById('videoList');
+    if (!vList) return;
+    if (vTitle) vTitle.textContent = `${cls} 수업 영상`;
+    if (vBadge) vBadge.textContent = `${videos.length}편`;
+    if (avBadge) avBadge.textContent = cls;
+
+    const sessions = ['전체', ...Array.from(new Set(videos.map(v => v.session || '기타')))];
+    if (!sessions.includes(activeVideoSession)) activeVideoSession = '전체';
+    chipBar.innerHTML = '';
+    if (videos.length > 0) {
+      sessions.forEach(ses => {
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = `video-chip ${ses === activeVideoSession ? 'active' : ''}`;
+        c.textContent = ses;
+        c.addEventListener('click', () => { activeVideoSession = ses; renderAll(); });
+        chipBar.appendChild(c);
+      });
+    }
+
+    const filtered = activeVideoSession === '전체'
+      ? videos
+      : videos.filter(v => (v.session || '기타') === activeVideoSession);
+    vList.innerHTML = '';
+    if (!filtered.length) {
+      vList.innerHTML = `<div style="font-size:13px; color:var(--ink-muted); padding:8px 0;">아직 등록된 수업 영상이 없어요.${isAdmin ? ' 아래에서 밴드 링크를 등록해 보세요!' : ''}</div>`;
       return;
     }
-    logs.forEach(l => {
-      const badgeCls = l.kind === '클리닉' ? 'accent' : l.kind === '수행평가' ? 'good' : l.kind === '진도' ? 'info' : 'warn';
-      const item = document.createElement('div');
-      item.className = 'log-item';
-      item.innerHTML = `
-        <div class="log-top">
-          <span class="log-date">${escapeHtml(l.date)}</span>
-          <span class="badge ${badgeCls}">${escapeHtml(l.kind)}</span>
+
+    const classStudents = isAdmin ? getStudents().filter(s => s.className === cls) : [];
+    const mySid = session.role === 'student' ? session.studentId : null;
+
+    filtered.forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      const url = safeVideoUrl(v.url);
+
+      const head = document.createElement('div');
+      head.className = 'video-head';
+      head.innerHTML = `
+        <div class="video-meta-left">
+          <span class="badge info">${esc(v.session || '수업')}</span>
+          <span class="log-date">${esc(v.date || '')}</span>
         </div>
-        <div class="log-title">${escapeHtml(l.title)}</div>
-        <div class="log-desc">${escapeHtml(l.body)}</div>
       `;
-      list.appendChild(item);
+      if (isAdmin) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mini-btn danger';
+        del.textContent = '삭제';
+        del.addEventListener('click', () => {
+          const next = getLogsForClass(cls).filter(x => x.id !== v.id);
+          saveLogsForClass(cls, next);
+          toast('수업 영상을 삭제했어요');
+          renderAll();
+        });
+        head.appendChild(del);
+      }
+      card.appendChild(head);
+
+      const tEl = document.createElement('div');
+      tEl.className = 'video-title';
+      tEl.textContent = v.title || '수업 영상';
+      card.appendChild(tEl);
+
+      if (v.body) {
+        const bEl = document.createElement('div');
+        bEl.className = 'video-desc';
+        bEl.textContent = v.body;
+        card.appendChild(bEl);
+      }
+
+      const acts = document.createElement('div');
+      acts.className = 'video-actions';
+      const play = document.createElement('a');
+      play.className = `video-play-btn${url ? '' : ' disabled'}`;
+      play.textContent = url ? '▶ 밴드에서 보기' : '링크 미등록';
+      if (url) {
+        play.href = url;
+        play.target = '_blank';
+        play.rel = 'noopener noreferrer';
+      }
+      acts.appendChild(play);
+
+      if (!isAdmin && mySid) {
+        const done = isVideoWatched(mySid, v.id);
+        const chk = document.createElement('button');
+        chk.type = 'button';
+        chk.className = `video-check-btn${done ? ' done' : ''}`;
+        chk.textContent = done ? '✓ 시청 완료' : '○ 시청 완료 체크';
+        chk.addEventListener('click', () => {
+          setVideoWatched(mySid, v.id, !done);
+          toast(!done ? '시청 완료로 체크했어요! 👏' : '시청 완료를 해제했어요');
+          renderAll();
+        });
+        acts.appendChild(chk);
+      }
+      card.appendChild(acts);
+
+      if (isAdmin) {
+        const watchers = classStudents.filter(s => isVideoWatched(s.id, v.id)).map(s => s.name);
+        const line = document.createElement('div');
+        line.className = 'video-viewer-line';
+        line.textContent = watchers.length
+          ? `시청 완료 ${watchers.length} / ${classStudents.length}명 · ${watchers.join(', ')}`
+          : `시청 완료 0 / ${classStudents.length}명`;
+        card.appendChild(line);
+      }
+
+      vList.appendChild(card);
     });
   }
 
@@ -2545,9 +2797,36 @@ main {
   }
 
   const MEDALS = ['🥇', '🥈', '🥉'];
-  const getRoundSize = (gameKey) => {
+  // 200문제 은행에 난이도(easy/mid/hard) 자동 균형 배정 (한 번만 실행)
+  function ensureQuizDifficulties() {
+    Object.keys(QUIZ_BANKS).forEach(gk => {
+      const items = QUIZ_BANKS[gk].items || [];
+      const needAssign = items.some(it => !it.diff);
+      if (!needAssign) return;
+      const scored = items.map((it, idx) => {
+        const textLen = String(it.q || '').length + String(it.h || '').length + String(it.exp || '').length;
+        return { idx, score: textLen };
+      }).sort((a, b) => a.score - b.score || a.idx - b.idx);
+      const n = scored.length;
+      const cut1 = Math.floor(n / 3);
+      const cut2 = Math.floor((n * 2) / 3);
+      scored.forEach((s, rank) => {
+        items[s.idx].diff = rank < cut1 ? 'easy' : (rank < cut2 ? 'mid' : 'hard');
+      });
+    });
+  }
+  ensureQuizDifficulties();
+
+  const getPoolForDiff = (gameKey, diff = 'all') => {
+    const items = QUIZ_BANKS[gameKey].items || [];
+    if (!diff || diff === 'all') return items;
+    const filtered = items.filter(it => it.diff === diff);
+    return filtered.length ? filtered : items;
+  };
+  const getRoundSize = (gameKey, diff = 'all') => {
     const bank = QUIZ_BANKS[gameKey];
-    return bank.roundSize ? Math.min(bank.roundSize, bank.items.length) : bank.items.length;
+    const pool = getPoolForDiff(gameKey, diff);
+    return bank.roundSize ? Math.min(bank.roundSize, pool.length) : pool.length;
   };
   function shuffleArr(arr) {
     const a = [...arr];
@@ -2558,22 +2837,22 @@ main {
     return a;
   }
 
-  function buildRankBoardHTML(cls, gameKey, mySid, titlePrefix) {
+  function buildRankBoardHTML(cls, gameKey, mySid, titlePrefix, diff = 'all') {
     const bank = QUIZ_BANKS[gameKey];
-    const max = getRoundSize(gameKey);
+    const max = getRoundSize(gameKey, diff);
+    const dLabel = DIFF_META[diff] ? DIFF_META[diff].short : '전체';
     const rows = getStudents()
       .filter(s => s.className === cls)
-      .map(s => ({ id: s.id, name: s.name, score: getBest(s.id, gameKey) }))
+      .map(s => ({ id: s.id, name: s.name, score: getBest(s.id, gameKey, diff) }))
       .filter(x => x.score > 0)
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'ko'))
       .slice(0, 3);
 
-    const header = titlePrefix
-      ? `<div class="rank-board-title"><span>${esc(titlePrefix)}</span><span style="font-family:var(--font-body); font-size:11px; color:var(--ink-muted);">${esc(cls)}</span></div>`
-      : `<div class="rank-board-title"><span>${esc(bank.name)} TOP 3</span><span style="font-family:var(--font-body); font-size:11px; color:var(--ink-muted);">${esc(cls)}</span></div>`;
+    const headText = titlePrefix || `${bank.name} (${dLabel}) TOP 3`;
+    const header = `<div class="rank-board-title"><span>${esc(headText)}</span><span style="font-family:var(--font-body); font-size:11px; color:var(--ink-muted);">${esc(cls)}</span></div>`;
 
     if (!rows.length) {
-      return `<div class="rank-board">${header}<div class="rank-empty">아직 이 반의 기록이 없어요. 첫 1위에 도전해 보세요!</div></div>`;
+      return `<div class="rank-board">${header}<div class="rank-empty">아직 '${esc(dLabel)}' 기록이 없어요. 첫 1위에 도전해 보세요!</div></div>`;
     }
 
     const body = rows.map((r, i) => `
@@ -2588,21 +2867,38 @@ main {
   function renderClassRankings(cls, mySid) {
     const wrap = document.getElementById('classRankBoards');
     if (!wrap) return;
-    document.getElementById('classRankTitle').textContent = `🏆 ${cls} 미니게임 1~3위`;
+    document.querySelectorAll('[data-rank-diff]').forEach(b => {
+      b.classList.toggle('active', b.dataset.rankDiff === activeRankDiff);
+    });
+    const dLabel = DIFF_META[activeRankDiff] ? DIFF_META[activeRankDiff].label : '전체';
+    document.getElementById('classRankTitle').textContent = `🏆 ${cls} 1~3위 · ${dLabel}`;
     wrap.innerHTML = ['spelling', 'hanja', 'phonology', 'grammar', 'vocab', 'literature']
-      .map(g => buildRankBoardHTML(cls, g, mySid, ''))
+      .map(g => buildRankBoardHTML(cls, g, mySid, '', activeRankDiff))
       .join('');
   }
 
   function renderGameBests(sid) {
+    document.querySelectorAll('[data-diff]').forEach(b => {
+      b.classList.toggle('active', b.dataset.diff === activeDiff);
+    });
+    const dShort = DIFF_META[activeDiff] ? DIFF_META[activeDiff].short : '전체';
     ['spelling', 'hanja', 'phonology', 'grammar', 'vocab', 'literature'].forEach(g => {
-      const max = getRoundSize(g);
-      const b = sid ? getBest(sid, g) : 0;
+      const poolLen = getPoolForDiff(g, activeDiff).length;
+      const max = getRoundSize(g, activeDiff);
+      const b = sid ? getBest(sid, g, activeDiff) : 0;
+      const allBest = sid ? getBest(sid, g, 'all') : 0;
+      const allMax = getRoundSize(g, 'all');
+      const tile = document.querySelector(`[data-start-game="${g}"] .game-desc`);
+      if (tile) {
+        tile.textContent = activeDiff === 'all'
+          ? `전체 ${poolLen}문제 중 랜덤 ${max}문제`
+          : `${dShort} 난이도 ${poolLen}문제 중 ${max}문제`;
+      }
       document.getElementById(`best-${g}`).textContent = sid
-        ? (b > 0 ? `최고 기록: ${b} / ${max}` : '최고 기록: -')
+        ? (b > 0 ? `${dShort} 최고: ${b} / ${max}` : `${dShort} 최고: -`)
         : '연습 모드';
-      document.getElementById(`barText-${g}`).textContent = `${b} / ${max}`;
-      document.getElementById(`barFill-${g}`).style.width = `${Math.round((b / max) * 100)}%`;
+      document.getElementById(`barText-${g}`).textContent = `${allBest} / ${allMax}`;
+      document.getElementById(`barFill-${g}`).style.width = `${Math.round((allBest / allMax) * 100)}%`;
     });
   }
 
@@ -2665,16 +2961,17 @@ main {
   }
 
   // ---------- Quiz Engine ----------
-  let activeGame = null, activeItems = [], quizIdx = 0, quizScore = 0, quizWrongSession = [];
+  let activeGame = null, activeGameDiff = 'all', activeItems = [], quizIdx = 0, quizScore = 0, quizWrongSession = [];
   function startGame(g) {
-    activeGame = g; quizIdx = 0; quizScore = 0; quizWrongSession = [];
+    activeGame = g; activeGameDiff = activeDiff; quizIdx = 0; quizScore = 0; quizWrongSession = [];
     const bank = QUIZ_BANKS[g];
-    const pool = bank.roundSize ? shuffleArr(bank.items).slice(0, getRoundSize(g)) : bank.items;
+    const poolSrc = getPoolForDiff(g, activeGameDiff);
+    const rSize = getRoundSize(g, activeGameDiff);
+    const pool = shuffleArr(poolSrc).slice(0, rSize);
     activeItems = pool.map(it => {
-      if (!bank.roundSize) return it;
       const tagged = it.choices.map((c, i) => ({ c, ok: i === it.ans }));
       const sh = shuffleArr(tagged);
-      return { q: it.q, h: it.h, choices: sh.map(x => x.c), ans: sh.findIndex(x => x.ok), exp: it.exp };
+      return { q: it.q, h: it.h, choices: sh.map(x => x.c), ans: sh.findIndex(x => x.ok), exp: it.exp, diff: it.diff };
     });
     document.getElementById('gameMenu').classList.add('hidden');
     document.getElementById('gameSummary').classList.add('hidden');
@@ -2684,7 +2981,13 @@ main {
   function renderQuizStep() {
     const bank = QUIZ_BANKS[activeGame];
     const item = activeItems[quizIdx];
+    const dMeta = DIFF_META[activeGameDiff] || DIFF_META.all;
     document.getElementById('quizCategory').textContent = bank.name;
+    const db = document.getElementById('quizDiffBadge');
+    if (db) {
+      db.className = `badge ${dMeta.badge}`;
+      db.textContent = dMeta.label;
+    }
     document.getElementById('quizProgress').textContent = `${quizIdx + 1} / ${activeItems.length}`;
     document.getElementById('quizWord').textContent = item.q;
     document.getElementById('quizHint').textContent = item.h;
@@ -2717,7 +3020,9 @@ main {
     const total = activeItems.length;
     if (session.role === 'student') {
       const sid = session.studentId;
-      if (quizScore > getBest(sid, activeGame)) setLS(sKey(sid, `best_${activeGame}`), quizScore);
+      if (quizScore > getBest(sid, activeGame, activeGameDiff)) {
+        setLS(bestKey(sid, activeGame, activeGameDiff), quizScore);
+      }
       if (quizWrongSession.length) {
         setLS(sKey(sid, 'wrong'), JSON.stringify([...quizWrongSession, ...getWrong(sid)].slice(0, 30)));
       }
@@ -2740,7 +3045,8 @@ main {
     const rankCls = session.role === 'admin' ? activeClass : (meObj ? meObj.className : '');
     const rankWrap = document.getElementById('summaryRanking');
     if (rankWrap && rankCls) {
-      rankWrap.innerHTML = buildRankBoardHTML(rankCls, activeGame, session.role === 'student' ? session.studentId : null, `🏆 ${QUIZ_BANKS[activeGame].name} 1~3위`);
+      const dShort = (DIFF_META[activeGameDiff] || DIFF_META.all).short;
+      rankWrap.innerHTML = buildRankBoardHTML(rankCls, activeGame, session.role === 'student' ? session.studentId : null, `🏆 ${QUIZ_BANKS[activeGame].name} (${dShort}) 1~3위`, activeGameDiff);
     }
     document.getElementById('gamePlay').classList.add('hidden');
     document.getElementById('gameSummary').classList.remove('hidden');
@@ -2825,6 +3131,54 @@ main {
     renderAll();
   });
 
+  
+  // Sub-segment tabs inside tab-log
+  document.querySelectorAll('[data-log-sub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeLogSub = btn.dataset.logSub;
+      renderAll();
+    });
+  });
+
+  // Difficulty chips (menu & leaderboard)
+  document.querySelectorAll('[data-diff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeDiff = btn.dataset.diff;
+      renderAll();
+    });
+  });
+  document.querySelectorAll('[data-rank-diff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeRankDiff = btn.dataset.rankDiff;
+      renderAll();
+    });
+  });
+
+  // Admin: register Band lesson video
+  const addVideoBtn = document.getElementById('addVideoBtn');
+  if (addVideoBtn) {
+    addVideoBtn.addEventListener('click', () => {
+      const sesEl = document.getElementById('vidSession');
+      const tEl = document.getElementById('vidTitle');
+      const uEl = document.getElementById('vidUrl');
+      const bEl = document.getElementById('vidBody');
+      const sessionLabel = sesEl.value.trim() || '수업';
+      const title = tEl.value.trim();
+      const url = safeVideoUrl(uEl.value);
+      const body = bEl.value.trim();
+      if (!title) { toast('영상 제목을 입력해 주세요'); return; }
+      if (!url) { toast('올바른 밴드 링크(https://...)를 입력해 주세요'); return; }
+      const now = new Date();
+      const date = `${now.getMonth() + 1}/${now.getDate()}`;
+      const vid = { id: 'v' + Date.now(), type: 'video', kind: '영상', session: sessionLabel, date, title, url, body };
+      const list = [vid, ...getLogsForClass(activeClass)];
+      saveLogsForClass(activeClass, list);
+      tEl.value = ''; uEl.value = ''; bEl.value = '';
+      toast(`${activeClass} 반에 수업 영상을 등록했어요!`);
+      renderAll();
+    });
+  }
+
   document.getElementById('addLogBtn').addEventListener('click', () => {
     const kind = document.getElementById('logKind').value;
     const tEl = document.getElementById('logTitle');
@@ -2845,7 +3199,7 @@ main {
   document.getElementById('copyShareBtn').addEventListener('click', () => {
     const isAdmin = session.role === 'admin';
     const cls = isAdmin ? activeClass : getStudents().find(s => s.id === session.studentId).className;
-    const latest = getLogsForClass(cls)[0];
+    const latest = getLogsForClass(cls).find(x => x && x.type !== 'video');
     let text = '';
     if (isAdmin) {
       const sts = getStudents().filter(s => s.className === cls);
