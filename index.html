@@ -555,6 +555,29 @@ main {
 .game-name { font-family: var(--font-display); font-size: 16px; }
 .game-desc { font-size: 13px; color: var(--ink-muted); }
 .game-best { margin-top: auto; padding-top: 6px; font-family: var(--font-display); font-size: 12px; color: var(--good); }
+.game-tile { position: relative; }
+.game-grade-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-color-scheme: dark) { .game-grade-badge { color: var(--ink); } }
+.game-grade-badge:empty { display: none; }
+.grade-bar { display: flex; gap: 6px; margin-bottom: 6px; }
+.grade-chip { flex: 1 1 0; min-width: 0; text-align: center; font-size: 13px; padding: 8px 10px; border-radius: 12px; }
+.grade-guide { margin: 0 0 10px; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--ink-muted); }
 
 .quiz-box { display: flex; flex-direction: column; gap: 12px; }
 .quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -1175,6 +1198,13 @@ main {
           <h2 class="card-title">국어 미니게임</h2>
           <span class="badge good">만점 시 하트 +1</span>
         </div>
+        <div class="diff-bar grade-bar" id="gameGradeBar" aria-label="학년 선택">
+          <button class="diff-chip grade-chip active" type="button" data-grade="all">전체</button>
+          <button class="diff-chip grade-chip" type="button" data-grade="m3">중3</button>
+          <button class="diff-chip grade-chip" type="button" data-grade="h1">고1</button>
+          <button class="diff-chip grade-chip" type="button" data-grade="h2">고2</button>
+        </div>
+        <div class="grade-guide" id="gameGradeGuide" aria-live="polite">6종 미니게임 전체를 볼 수 있어요</div>
         <div class="diff-bar" id="gameDiffBar" aria-label="난이도 선택">
           <button class="diff-chip active" type="button" data-diff="all">전체 (랜덤)</button>
           <button class="diff-chip" type="button" data-diff="easy">하 · 기초</button>
@@ -1183,6 +1213,7 @@ main {
         </div>
         <div class="game-grid">
           <button class="game-tile" type="button" data-start-game="spelling">
+            <span class="game-grade-badge" data-grade-badge="spelling"></span>
             <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M4 20l4-10 4 10M5.5 16h5"/><path d="M14 9h6M17 6v14"/>
             </svg>
@@ -1191,6 +1222,7 @@ main {
             <div class="game-best" id="best-spelling">최고 기록: -</div>
           </button>
           <button class="game-tile" type="button" data-start-game="hanja">
+            <span class="game-grade-badge" data-grade-badge="hanja"></span>
             <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M12 6v12M8 14h8"/>
             </svg>
@@ -1199,6 +1231,7 @@ main {
             <div class="game-best" id="best-hanja">최고 기록: -</div>
           </button>
           <button class="game-tile" type="button" data-start-game="phonology">
+            <span class="game-grade-badge" data-grade-badge="phonology"></span>
             <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M3 12h4l3-7 4 14 3-7h4"/>
             </svg>
@@ -1207,6 +1240,7 @@ main {
             <div class="game-best" id="best-phonology">최고 기록: -</div>
           </button>
           <button class="game-tile" type="button" data-start-game="grammar">
+            <span class="game-grade-badge" data-grade-badge="grammar"></span>
             <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M4 6h16M4 12h10M4 18h14"/><circle cx="18" cy="12" r="2"/>
             </svg>
@@ -1215,6 +1249,7 @@ main {
             <div class="game-best" id="best-grammar">최고 기록: -</div>
           </button>
           <button class="game-tile" type="button" data-start-game="vocab">
+            <span class="game-grade-badge" data-grade-badge="vocab"></span>
             <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
             </svg>
@@ -1223,6 +1258,7 @@ main {
             <div class="game-best" id="best-vocab">최고 기록: -</div>
           </button>
           <button class="game-tile" type="button" data-start-game="literature">
+            <span class="game-grade-badge" data-grade-badge="literature"></span>
             <svg class="game-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
             </svg>
@@ -2250,6 +2286,45 @@ main {
     mid: { label: '중 · 내신', short: '중', badge: 'diff-mid' },
     hard: { label: '상 · 심화', short: '상', badge: 'diff-hard' }
   };
+  // 학년별 미니게임 탭 — 게임별 추천 학년(QUIZ_GRADE_MAP). 새 게임을 추가할 때 여기에만 매핑을 더하면 된다.
+  const QUIZ_GRADE_SHORT = { m3: '중3', h1: '고1', h2: '고2' };
+  const QUIZ_GRADES = {
+    all: { label: '전체', guide: '6종 미니게임 전체를 볼 수 있어요' },
+    m3: { label: '중3', guide: '중3 · 예비고 학생에게 추천하는 핵심 3종이에요' },
+    h1: { label: '고1', guide: '고1 공통국어 핵심 6종 전체예요' },
+    h2: { label: '고2', guide: '고2 내신·수능에 꼭 필요한 4종이에요' }
+  };
+  const QUIZ_GRADE_MAP = {
+    spelling: ['m3', 'h1'],
+    hanja: ['m3', 'h1', 'h2'],
+    phonology: ['m3', 'h1'],
+    grammar: ['h1', 'h2'],
+    vocab: ['h1', 'h2'],
+    literature: ['h1', 'h2']
+  };
+  let activeGrade = 'all';
+  let gradeAutoKey = null;
+  function getGamesForGrade(grade) {
+    return Object.keys(QUIZ_BANKS).filter(g => grade === 'all' || (QUIZ_GRADE_MAP[g] || []).includes(grade));
+  }
+  function gradeBadgeText(g) {
+    return (QUIZ_GRADE_MAP[g] || []).map(k => QUIZ_GRADE_SHORT[k]).filter(Boolean).join('·');
+  }
+  function detectGradeForClass(className) {
+    const c = String(className || '');
+    if (!c) return 'all';
+    if (c.includes('중3') || c.includes('예비고') || c.includes('윈터')) return 'm3';
+    if (c.includes('고1')) return 'h1';
+    if (c.includes('고2')) return 'h2';
+    return 'all';
+  }
+  // 학생 로그인/전환 때만 반 이름 기준 기본 학년을 다시 고른다. 사용자가 직접 누른 학년은 유지된다.
+  function syncGradeForSession(me) {
+    const key = (session && session.role === 'student' && me) ? `stu:${session.studentId}` : 'admin';
+    if (key === gradeAutoKey) return;
+    gradeAutoKey = key;
+    activeGrade = (session && session.role === 'student' && me) ? detectGradeForClass(me.className) : 'all';
+  }
   let activeDiff = 'all';
   let activeRankDiff = 'all';
   let activeLogSub = 'clinic';
@@ -2403,6 +2478,8 @@ main {
   document.getElementById('logoutBtn').addEventListener('click', () => {
     if (window.__esolCloud) window.__esolCloud.logout();
     saveSession(null);
+    activeGrade = 'all';
+    gradeAutoKey = null;
     document.getElementById('loginStudentLast4').value = '';
     document.getElementById('loginAdminPin').value = '';
     showLoginError('');
@@ -2432,6 +2509,7 @@ main {
     if (!classes.includes(activeClass)) activeClass = classes[0];
 
     const me = isAdmin ? null : getStudents().find(s => s.id === session.studentId);
+    syncGradeForSession(me);
     const targetClass = isAdmin ? activeClass : me.className;
 
     // Topbar
@@ -3095,8 +3173,9 @@ main {
       b.classList.toggle('active', b.dataset.rankDiff === activeRankDiff);
     });
     const dLabel = DIFF_META[activeRankDiff] ? DIFF_META[activeRankDiff].label : '전체';
-    document.getElementById('classRankTitle').textContent = `🏆 ${cls} 1~3위 · ${dLabel}`;
-    wrap.innerHTML = ['spelling', 'hanja', 'phonology', 'grammar', 'vocab', 'literature']
+    const gLabel = activeGrade === 'all' ? '' : ` · ${(QUIZ_GRADES[activeGrade] || {}).label || ''} 추천`;
+    document.getElementById('classRankTitle').textContent = `🏆 ${cls} 1~3위${gLabel} · ${dLabel}`;
+    wrap.innerHTML = getGamesForGrade(activeGrade)
       .map(g => buildRankBoardHTML(cls, g, mySid, '', activeRankDiff))
       .join('');
   }
@@ -3105,13 +3184,24 @@ main {
     document.querySelectorAll('[data-diff]').forEach(b => {
       b.classList.toggle('active', b.dataset.diff === activeDiff);
     });
+    document.querySelectorAll('#gameGradeBar [data-grade]').forEach(b => {
+      b.classList.toggle('active', b.dataset.grade === activeGrade);
+    });
+    const gradeMeta = QUIZ_GRADES[activeGrade] || QUIZ_GRADES.all;
+    const guideEl = document.getElementById('gameGradeGuide');
+    if (guideEl) guideEl.textContent = gradeMeta.guide;
+    const visibleGames = getGamesForGrade(activeGrade);
     const dShort = DIFF_META[activeDiff] ? DIFF_META[activeDiff].short : '전체';
-    ['spelling', 'hanja', 'phonology', 'grammar', 'vocab', 'literature'].forEach(g => {
+    Object.keys(QUIZ_BANKS).forEach(g => {
       const poolLen = getPoolForDiff(g, activeDiff).length;
       const max = getRoundSize(g, activeDiff);
       const b = sid ? getBest(sid, g, activeDiff) : 0;
       const allBest = sid ? getBest(sid, g, 'all') : 0;
       const allMax = getRoundSize(g, 'all');
+      const tileEl = document.querySelector(`[data-start-game="${g}"]`);
+      if (tileEl) tileEl.classList.toggle('hidden', !visibleGames.includes(g));
+      const badgeEl = tileEl ? tileEl.querySelector('.game-grade-badge') : null;
+      if (badgeEl) badgeEl.textContent = gradeBadgeText(g);
       const tile = document.querySelector(`[data-start-game="${g}"] .game-desc`);
       if (tile) {
         tile.textContent = activeDiff === 'all'
@@ -3374,6 +3464,13 @@ main {
   document.querySelectorAll('[data-rank-diff]').forEach(btn => {
     btn.addEventListener('click', () => {
       activeRankDiff = btn.dataset.rankDiff;
+      renderAll();
+    });
+  });
+  // Grade tabs (미니게임 학년 선택)
+  document.querySelectorAll('#gameGradeBar [data-grade]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeGrade = btn.dataset.grade;
       renderAll();
     });
   });
